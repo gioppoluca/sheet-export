@@ -76,8 +76,10 @@ class MappingClass extends baseMapping {
 
             // Handle Lores
             if (skill.lore) {
-                if (loreCount > 2) //Sheet only has 2 lore fields
-                    extraLores += skill;
+                if (loreCount > 2) { //Sheet only has 2 lore fields
+                    extraLores.push(skill);
+                    continue;
+                }
                 skillSlug = `lore${loreCount}`;
                 this.setCalculated(`${skillSlug}_subcategory`, skill.label);
                 loreCount++;
@@ -121,7 +123,7 @@ class MappingClass extends baseMapping {
         const commonLanguage = game.pf2e.settings.campaign.languages.commonLanguage;
         const localizedLanguages = languageSlugs.flatMap((language) => {
             if (language === commonLanguage && languageSlugs.includes("common")) {
-                return;
+                return [];
             }
             const label =
                 language === "common" && commonLanguage
@@ -139,17 +141,17 @@ class MappingClass extends baseMapping {
 
         const immunities = Object.values(this.actor.system.attributes.immunities).map(
             (immunity) => {
-                return immunity.type;
+                return immunity.label;
             }
         );
         const resistances = Object.values(this.actor.system.attributes.resistances).map(
             (resistance) => {
-                return `${resistance.type} ${resistance.value}`;
+                return resistance.label;
             }
         );
         const weaknesses = Object.values(this.actor.system.attributes.weaknesses).map(
             (weakness) => {
-                return `${weakness.type} ${weakness.value}`;
+                return weakness.label;
             }
         );
 
@@ -205,8 +207,15 @@ class MappingClass extends baseMapping {
         this.setCalculated('perception_legendary', this.actor.perception.rank >= 4)
 
         /* Speed */
-        this.setCalculated('speed', this.actor.system.attributes.speed.value)
-        this.setCalculated('special_movement', this.actor.system.attributes.speed.otherSpeeds.map(s => `${s.label}: ${s.value}`).join(', '))
+        // Recalculate movement without effect, condition, or affliction items, keeping feats and equipment.
+        const movementActor = this.actor.clone({
+            items: this.actor.items.filter(i => !['effect', 'condition', 'affliction'].includes(i.type)).map(i => i.toObject()),
+        }, { keepId: true });
+        const speeds = movementActor.system.movement.speeds;
+        this.setCalculated('speed', String(speeds.land?.value ?? 0))
+        this.setCalculated('special_movement', Object.entries(speeds)
+            .filter(([type, speed]) => !['land', 'travel'].includes(type) && speed?.value > 0)
+            .map(([, speed]) => `${speed.label}: ${speed.value}`).join(', '))
 
         /* Class DC */
         const classDCAttribute = this.actor.classDC.modifiers.filter(m => m.type === 'ability' && m.enabled).map(m => m.modifier)[0] || 0;
@@ -307,7 +316,7 @@ class MappingClass extends baseMapping {
                             skillFeat += ' - ';
                             skillFeat += feat.feat.grants.map(f => f.name).join(', ');
                         }
-                        if (feat.label === 'BG') {
+                        if (feat.id === this.actor.background?.id) {
                             this.setCalculated('1_background_skill_feat', skillFeat);
                         }
                         else {
