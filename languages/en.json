@@ -3,6 +3,15 @@
     "menu":{
       "label": "Sheet Export"
     },
+    "heavyLore": {
+      "exportPdf": "Export Heavy Lore to PDF",
+      "busy": "A Heavy Lore PDF export is already in progress.",
+      "noPages": "This Heavy Lore book has no pages to export.",
+      "imageFailed": "Could not convert the rendered page to an image.",
+      "exporting": "Exporting {name}: page {current} of {total}...",
+      "complete": "PDF export completed: {name}.",
+      "failed": "Heavy Lore PDF export failed: {error}"
+    },
     "settings": {
       "mappingOption": {
         "Name": "Mappings version-release",
