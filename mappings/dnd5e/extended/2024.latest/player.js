@@ -1,4 +1,5 @@
 import baseMapping from "../../../../scripts/baseMapping.js";
+import { getItemCardDescription } from "../../weapon-mastery.js";
 import { formatMovement, formatProficiencies, formatTrait } from "../../mapping-utils.js";
 
 class MappingClass extends baseMapping {
@@ -617,7 +618,7 @@ class MappingClass extends baseMapping {
         console.log(items)
         return Promise.all(items.map(async item => ({
             title: item.name,
-            description: await this.htmlToText(item.system.description?.value || ""),
+            description: await this.htmlToText(await getItemCardDescription(item)),
         })));
     }
 
