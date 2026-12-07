@@ -59,7 +59,8 @@ class MappingClass extends baseMapping {
         const weapons_in_hands = this.actor.items.filter(i => { return (i.type === 'weapon' && i.system.worn) }) || [];
         const skills = this.actor.system.skills || [];
         const secondarySkills = skills.filter(s => !Object.values(skillMapping).includes(s.name));
-        const gear = this.actor.items.filter(i => { return (['item', 'weapon', 'armor'].includes(i.type) && !i.system.memento) }) || [];
+        const tiny_items = this.actor.items.filter(i => i.isInventoryItem && !i.system.memento && !i.system.storage && (i.system.weight === 0 || i.system.weight === null) && i.system.type !== 'backpack');
+        const gear = this.actor.items.filter(i => { return (['item', 'weapon', 'armor'].includes(i.type) && !i.system.memento && !tiny_items.includes(i)) }) || [];
         const abspells = this.actor.items.filter(i => ['spell', 'ability'].includes(i.type)) || [];
         const memento = this.actor.items.filter(i => { return (i.type === 'item' && i.system.memento) }) || [];
         const armor_worn = this.actor.items.filter(i => { return (i.type === 'armor' && i.system.worn) }) || [];
@@ -97,7 +98,7 @@ class MappingClass extends baseMapping {
         this.setCalculated("dam_bon_str", this.actor.system.damageBonus.str.value || "");
         this.setCalculated("dam_bon_agl", this.actor.system.damageBonus.agl.value || "");
         this.setCalculated("movement", this.actor.system.movement.value);
-        this.setCalculated("enc_limit", this.actor.system.encumbrance.limit || 0);
+        this.setCalculated("enc_limit", String(this.actor.system.maxEncumbrance.value));
         this.setCalculated("willpower", this.actor.system.willPoints.max || 0);
         this.setCalculated("hp", this.actor.system.hitPoints.max);
         this.setCalculated("gold", this.actor.system.currency.gc || 0);
@@ -120,7 +121,7 @@ class MappingClass extends baseMapping {
             this.setCalculated(`weapon_feat${i + 1}`, weapon?.system.features || "");
         }
 
-        //this.setCalculated("tiny_items", this.actor.SOMETHING + "tiny_items");
+        this.setCalculated("tiny_items", tiny_items.map(i => `${i.system.quantity ?? 1} ${i.name}`).join(", "));
 
         // Map Gear/Packing (Packning) - up to 10 items
         for (let i = 0; i < 10; i++) {
