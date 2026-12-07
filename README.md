@@ -44,6 +44,7 @@ If you want to become a mantainer of a game system, please contact me.
 5. Allow to code the mapping in a dedicated class with the option of creating own functions to help the work
 6. Override PDF (it has to have the same mapping attributes to work)
 7. Configure the default font for managing different character set: Chinese, Japanese, Arabic, Greek etc.
+8. **INTEGRATIONS**: [Heavy Lore - v3](https://foundryvtt.com/packages/heavy-lore): can print the Classic style book to PDF
 
 ## Documentation
 
