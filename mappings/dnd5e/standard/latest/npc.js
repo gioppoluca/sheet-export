@@ -1,5 +1,6 @@
 
 import baseMapping from "../../../../scripts/baseMapping.js";
+import { formatMovement, formatSenses } from "../../mapping-utils.js";
 
 class MappingClass extends baseMapping {
 
@@ -29,129 +30,120 @@ class MappingClass extends baseMapping {
 
         this.setCalculated("NpcName", this.actor.name);
         this.setCalculated("Race", this.actor.system.details.race);
-        this.setCalculated("Type", this.actor.system.details.type.value + " (" + game.dnd5e.config.actorSizes[this.actor.system.traits.size] + ")" + " - " + this.actor.system.details.alignment);
+        this.setCalculated("Type", this.actor.system.details.type.value + " (" + game.dnd5e.config.actorSizes[this.actor.system.traits.size].label + ")" + " - " + this.actor.system.details.alignment);
         this.setCalculated("str", this.actor.system.abilities.str.value);
-        this.setCalculated("STRmod", this.actor.system.abilities.str.mod + " (sv: " + this.actor.system.abilities.str.save + ")");
+        this.setCalculated("STRmod", this.actor.system.abilities.str.mod + " (sv: " + this.actor.system.abilities.str.save.value + ")");
         this.setCalculated("dex", this.actor.system.abilities.dex.value);
-        this.setCalculated("DEXmod", this.actor.system.abilities.dex.mod + " (sv: " + this.actor.system.abilities.dex.save + ")");
+        this.setCalculated("DEXmod", this.actor.system.abilities.dex.mod + " (sv: " + this.actor.system.abilities.dex.save.value + ")");
         this.setCalculated("con", this.actor.system.abilities.con.value);
-        this.setCalculated("CONmod", this.actor.system.abilities.con.mod + " (sv: " + this.actor.system.abilities.con.save + ")");
+        this.setCalculated("CONmod", this.actor.system.abilities.con.mod + " (sv: " + this.actor.system.abilities.con.save.value + ")");
         this.setCalculated("int", this.actor.system.abilities.int.value);
-        this.setCalculated("INTmod", this.actor.system.abilities.int.mod + " (sv: " + this.actor.system.abilities.int.save + ")");
+        this.setCalculated("INTmod", this.actor.system.abilities.int.mod + " (sv: " + this.actor.system.abilities.int.save.value + ")");
         this.setCalculated("wis", this.actor.system.abilities.wis.value);
-        this.setCalculated("WISmod", this.actor.system.abilities.wis.mod + " (sv: " + this.actor.system.abilities.wis.save + ")");
+        this.setCalculated("WISmod", this.actor.system.abilities.wis.mod + " (sv: " + this.actor.system.abilities.wis.save.value + ")");
         this.setCalculated("cha", this.actor.system.abilities.cha.value);
-        this.setCalculated("CHAmod", this.actor.system.abilities.cha.mod + " (sv: " + this.actor.system.abilities.cha.save + ")");
+        this.setCalculated("CHAmod", this.actor.system.abilities.cha.mod + " (sv: " + this.actor.system.abilities.cha.save.value + ")");
         this.setCalculated("ProfBonus", this.actor.system.attributes.prof);
         this.setCalculated("AC", this.actor.system.attributes.ac.value);
         this.setCalculated("initiative", this.actor.system.attributes.init.total);
         this.setCalculated("HPMax", this.actor.system.attributes.hp.max);
         this.setCalculated("HPCurrent", this.actor.system.attributes.hp.value);
-        this.setCalculated("Speed", (function (actor) {
-            const mo = actor.system.attributes.movement;
-            const mt = Object.entries(game.dnd5e.config.movementTypes).map(e => e[0]);
-            const ma = Object.entries(mo).filter(e => e[1] && mt.includes(e[0]));
-            if (mo.walk && ma?.length === 1) {
-                return `${ma[0][1]}${mo.units}${mo.hover ? "\n(hover)" : ""}`;
-            } else {
-                return ma.map(m => `${m[0].substring(0, 2)}:${m[1]}${mo.units}`).join('\n').concat(mo.hover ? "\n(hover)" : "");
-            }
-        })(this.actor)
+        this.setCalculated("Speed", formatMovement(this.actor)
         );
-        this.setCalculated("features", this.actor.items.filter(i => ["feat", "trait"].includes(i.type)).slice(0, 16).map(i => `${i.name} - ${i.system.source}: \n${((h) => {
+        this.setCalculated("features", this.actor.items.filter(i => ["feat", "trait"].includes(i.type)).slice(0, 16).map(i => `${i.name} - ${i.system.source.label}: \n${((h) => {
             const d = document.createElement("div");
             d.innerHTML = h;
             return d.textContent || d.innerText || "";
         })(i.system.description.value.substring(0, 599))}${(i.system.description.value.length > 600) ? '...' : ''}\n`).join("\n")
         );
-        this.setCalculated("Wpn1 Name", this.actor.items.filter(i => i.type === 'weapon' && i.system.equipped && i.hasAttack && i.hasDamage)[0]?.name || "");
+        this.setCalculated("Wpn1 Name", this.actor.items.filter(i => i.type === 'weapon' && i.system.equipped && i.hasAttack)[0]?.name || "");
         this.setCalculated("Wpn1 AtkBonus", (function (actor) {
-            const theWeapon = actor.items.filter(i => i.type === 'weapon' && i.system.equipped && i.hasAttack && i.hasDamage)[0];
+            const theWeapon = actor.items.filter(i => i.type === 'weapon' && i.system.equipped && i.hasAttack)[0];
             //theWeapon?.prepareFinalAttributes();
             return theWeapon?.labels?.toHit?.replace(/^\+ $/, "0") || ""
         })(this.actor)
         );
         this.setCalculated("Wpn1 Damage", (function (actor) {
-            const dda = Array.from(actor.itemTypes.weapon.filter(i => i.system.equipped && i.hasAttack && i.hasDamage))?.[0]?.labels.derivedDamage;
-            return !dda ? "" : dda.map(dd => `${dd.formula || ""} ${game.dnd5e.config.damageTypes[dd.damageType]}`).join('\n');
+            const dda = Array.from(actor.itemTypes.weapon.filter(i => i.system.equipped && i.hasAttack))?.[0]?.labels.damages;
+            return !dda ? "" : dda.map(dd => dd.label).join('\n');
         })(this.actor)
         );
-        this.setCalculated("Wpn2 Name", this.actor.items.filter(i => i.type === 'weapon' && i.system.equipped && i.hasAttack && i.hasDamage)[1]?.name || "");
+        this.setCalculated("Wpn2 Name", this.actor.items.filter(i => i.type === 'weapon' && i.system.equipped && i.hasAttack)[1]?.name || "");
         this.setCalculated("Wpn2 AtkBonus", (function (actor) {
-            const theWeapon = actor.items.filter(i => i.type === 'weapon' && i.system.equipped && i.hasAttack && i.hasDamage)[1];
+            const theWeapon = actor.items.filter(i => i.type === 'weapon' && i.system.equipped && i.hasAttack)[1];
             //theWeapon?.prepareFinalAttributes();
             return theWeapon?.labels?.toHit?.replace(/^\+ $/, "0") || ""
         })(this.actor)
         );
         this.setCalculated("Wpn2 Damage", (function (actor) {
-            const dda = Array.from(actor.itemTypes.weapon.filter(i => i.system.equipped && i.hasAttack && i.hasDamage))?.[1]?.labels.derivedDamage;
-            return !dda ? "" : dda.map(dd => `${dd.formula || ""} ${game.dnd5e.config.damageTypes[dd.damageType]}`).join('\n');
+            const dda = Array.from(actor.itemTypes.weapon.filter(i => i.system.equipped && i.hasAttack))?.[1]?.labels.damages;
+            return !dda ? "" : dda.map(dd => dd.label).join('\n');
         })(this.actor)
         );
-        this.setCalculated("Wpn3 Name", this.actor.items.filter(i => i.type === 'weapon' && i.system.equipped && i.hasAttack && i.hasDamage)[2]?.name || "");
+        this.setCalculated("Wpn3 Name", this.actor.items.filter(i => i.type === 'weapon' && i.system.equipped && i.hasAttack)[2]?.name || "");
         this.setCalculated("Wpn3 AtkBonus", (function (actor) {
-            const theWeapon = actor.items.filter(i => i.type === 'weapon' && i.system.equipped && i.hasAttack && i.hasDamage)[2];
+            const theWeapon = actor.items.filter(i => i.type === 'weapon' && i.system.equipped && i.hasAttack)[2];
             //theWeapon?.prepareFinalAttributes();
             return theWeapon?.labels?.toHit?.replace(/^\+ $/, "0") || ""
         })(this.actor)
         );
         this.setCalculated("Wpn3 Damage", (function (actor) {
-            const dda = Array.from(actor.itemTypes.weapon.filter(i => i.system.equipped && i.hasAttack && i.hasDamage))?.[2]?.labels.derivedDamage;
-            return !dda ? "" : dda.map(dd => `${dd.formula || ""} ${game.dnd5e.config.damageTypes[dd.damageType]}`).join('\n');
+            const dda = Array.from(actor.itemTypes.weapon.filter(i => i.system.equipped && i.hasAttack))?.[2]?.labels.damages;
+            return !dda ? "" : dda.map(dd => dd.label).join('\n');
         })(this.actor)
         );
-        this.setCalculated("Wpn4 Name", this.actor.items.filter(i => i.type === 'weapon' && i.system.equipped && i.hasAttack && i.hasDamage)[3]?.name || "");
+        this.setCalculated("Wpn4 Name", this.actor.items.filter(i => i.type === 'weapon' && i.system.equipped && i.hasAttack)[3]?.name || "");
         this.setCalculated("Wpn4 AtkBonus", (function (actor) {
-            const theWeapon = actor.items.filter(i => i.type === 'weapon' && i.system.equipped && i.hasAttack && i.hasDamage)[3];
+            const theWeapon = actor.items.filter(i => i.type === 'weapon' && i.system.equipped && i.hasAttack)[3];
             //theWeapon?.prepareFinalAttributes();
             return theWeapon?.labels?.toHit?.replace(/^\+ $/, "0") || ""
         })(this.actor)
         );
         this.setCalculated("Wpn4 Damage", (function (actor) {
-            const dda = Array.from(actor.itemTypes.weapon.filter(i => i.system.equipped && i.hasAttack && i.hasDamage))?.[3]?.labels.derivedDamage;
-            return !dda ? "" : dda.map(dd => `${dd.formula || ""} ${game.dnd5e.config.damageTypes[dd.damageType]}`).join('\n');
+            const dda = Array.from(actor.itemTypes.weapon.filter(i => i.system.equipped && i.hasAttack))?.[3]?.labels.damages;
+            return !dda ? "" : dda.map(dd => dd.label).join('\n');
         })(this.actor)
         );
-        this.setCalculated("Wpn5 Name", this.actor.items.filter(i => i.type === 'weapon' && i.system.equipped && i.hasAttack && i.hasDamage)[4]?.name || "");
+        this.setCalculated("Wpn5 Name", this.actor.items.filter(i => i.type === 'weapon' && i.system.equipped && i.hasAttack)[4]?.name || "");
         this.setCalculated("Wpn5 AtkBonus", (function (actor) {
-            const theWeapon = actor.items.filter(i => i.type === 'weapon' && i.system.equipped && i.hasAttack && i.hasDamage)[4];
+            const theWeapon = actor.items.filter(i => i.type === 'weapon' && i.system.equipped && i.hasAttack)[4];
             //theWeapon?.prepareFinalAttributes();
             return theWeapon?.labels?.toHit?.replace(/^\+ $/, "0") || ""
         })(this.actor)
         );
         this.setCalculated("Wpn5 Damage", (function (actor) {
-            const dda = Array.from(actor.itemTypes.weapon.filter(i => i.system.equipped && i.hasAttack && i.hasDamage))?.[4]?.labels.derivedDamage;
-            return !dda ? "" : dda.map(dd => `${dd.formula || ""} ${game.dnd5e.config.damageTypes[dd.damageType]}`).join('\n');
+            const dda = Array.from(actor.itemTypes.weapon.filter(i => i.system.equipped && i.hasAttack))?.[4]?.labels.damages;
+            return !dda ? "" : dda.map(dd => dd.label).join('\n');
         })(this.actor)
         );
-        this.setCalculated("Wpn6 Name", this.actor.items.filter(i => i.type === 'weapon' && i.system.equipped && i.hasAttack && i.hasDamage)[5]?.name || "");
+        this.setCalculated("Wpn6 Name", this.actor.items.filter(i => i.type === 'weapon' && i.system.equipped && i.hasAttack)[5]?.name || "");
         this.setCalculated("Wpn6 AtkBonus", (function (actor) {
-            const theWeapon = actor.items.filter(i => i.type === 'weapon' && i.system.equipped && i.hasAttack && i.hasDamage)[5];
+            const theWeapon = actor.items.filter(i => i.type === 'weapon' && i.system.equipped && i.hasAttack)[5];
             //theWeapon?.prepareFinalAttributes();
             return theWeapon?.labels?.toHit?.replace(/^\+ $/, "0") || ""
         })(this.actor)
         );
         this.setCalculated("Wpn6 Damage", (function (actor) {
-            const dda = Array.from(actor.itemTypes.weapon.filter(i => i.system.equipped && i.hasAttack && i.hasDamage))?.[5]?.labels.derivedDamage;
-            return !dda ? "" : dda.map(dd => `${dd.formula || ""} ${game.dnd5e.config.damageTypes[dd.damageType]}`).join('\n');
+            const dda = Array.from(actor.itemTypes.weapon.filter(i => i.system.equipped && i.hasAttack))?.[5]?.labels.damages;
+            return !dda ? "" : dda.map(dd => dd.label).join('\n');
         })(this.actor)
         );
-        this.setCalculated("Wpn7 Name", this.actor.items.filter(i => i.type === 'weapon' && i.system.equipped && i.hasAttack && i.hasDamage)[6]?.name || "");
+        this.setCalculated("Wpn7 Name", this.actor.items.filter(i => i.type === 'weapon' && i.system.equipped && i.hasAttack)[6]?.name || "");
         this.setCalculated("Wpn7 AtkBonus", (function (actor) {
-            const theWeapon = actor.items.filter(i => i.type === 'weapon' && i.system.equipped && i.hasAttack && i.hasDamage)[6];
+            const theWeapon = actor.items.filter(i => i.type === 'weapon' && i.system.equipped && i.hasAttack)[6];
             //theWeapon?.prepareFinalAttributes();
             return theWeapon?.labels?.toHit?.replace(/^\+ $/, "0") || ""
         })(this.actor)
         );
         this.setCalculated("Wpn7 Damage", (function (actor) {
-            const dda = Array.from(actor.itemTypes.weapon.filter(i => i.system.equipped && i.hasAttack && i.hasDamage))?.[6]?.labels.derivedDamage;
-            return !dda ? "" : dda.map(dd => `${dd.formula || ""} ${game.dnd5e.config.damageTypes[dd.damageType]}`).join('\n');
+            const dda = Array.from(actor.itemTypes.weapon.filter(i => i.system.equipped && i.hasAttack))?.[6]?.labels.damages;
+            return !dda ? "" : dda.map(dd => dd.label).join('\n');
         })(this.actor)
         );
         this.setCalculated("Skills", (function (actor) {
             let skill_text = "";
             Object.keys(actor.system.skills).forEach(key => {
-                let row = game.dnd5e.config.skills[key].label + ": " + actor.system.skills[key].mod;
+                let row = game.dnd5e.config.skills[key].label + ": " + actor.system.skills[key].total;
                 skill_text += row + "\n";
             });
             return skill_text;
@@ -195,21 +187,12 @@ class MappingClass extends baseMapping {
             return d.textContent || d.innerText || "";
         })(this.actor.system.details.biography)
         );
-        this.setCalculated("senses", (function (actor) {
-            let senses_text = "";
-            Object.keys(actor.system.attributes.senses).forEach(key => {
-                if (key != "units" && actor.system.attributes.senses[key] > 0) {
-                    let row = key + ": " + actor.system.attributes.senses[key] + " " + actor.system.attributes.senses["units"];
-                    senses_text += row + "\n";
-                };
-            });
-            return senses_text;
-        })(this.actor)
+        this.setCalculated("senses", formatSenses(this.actor)
         );
         this.setCalculated("spells", (function (actor) {
             let spell_text = "";
-            actor.items.filter(i => i.type === 'spell').sort((a, b) => { return (a.system.level - b.system.level || a.name.localeCompare(b.name)) }).map(x => { x.name = x.name + ((typeof x.flags['items-with-spells-5e'] !== 'undefined') ? '[' + fromUuidSync(x.flags['items-with-spells-5e']['parent-item']).name + ']' : ''); return x }).forEach(object => {
-                let row = object.system.level + " - " + object.name;
+            actor.items.filter(i => i.type === 'spell').sort((a, b) => { return (a.system.level - b.system.level || a.name.localeCompare(b.name)) }).map(x => ({ level: x.system.level, name: x.name + ((typeof x.flags['items-with-spells-5e'] !== 'undefined') ? '[' + fromUuidSync(x.flags['items-with-spells-5e']['parent-item']).name + ']' : '') })).forEach(object => {
+                let row = object.level + " - " + object.name;
                 spell_text += row + "\n";
             });
 

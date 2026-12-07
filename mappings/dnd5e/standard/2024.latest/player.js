@@ -1,4 +1,5 @@
 import baseMapping from "../../../../scripts/baseMapping.js";
+import { formatMovement, formatProficiencies, formatTrait } from "../../mapping-utils.js";
 
 class MappingClass extends baseMapping {
 
@@ -55,12 +56,12 @@ class MappingClass extends baseMapping {
         this.setCalculated("INT SAVE", String(this.actor.system.abilities.int.save.value));
         this.setCalculated("WIS SAVE", String(this.actor.system.abilities.wis.save.value));
         this.setCalculated("CHA SAVE", String(this.actor.system.abilities.cha.save.value));
-        this.setCalculated("STR CHK SAVE", this.actor.system.abilities.wis.proficient);
-        this.setCalculated("DEX CHK SAVE", this.actor.system.abilities.wis.proficient);
-        this.setCalculated("CON CHK SAVE", this.actor.system.abilities.wis.proficient);
-        this.setCalculated("INT CHK SAVE", this.actor.system.abilities.wis.proficient);
+        this.setCalculated("STR CHK SAVE", this.actor.system.abilities.str.proficient);
+        this.setCalculated("DEX CHK SAVE", this.actor.system.abilities.dex.proficient);
+        this.setCalculated("CON CHK SAVE", this.actor.system.abilities.con.proficient);
+        this.setCalculated("INT CHK SAVE", this.actor.system.abilities.int.proficient);
         this.setCalculated("WIS CHK SAVE", this.actor.system.abilities.wis.proficient);
-        this.setCalculated("CHA CHK SAVE", this.actor.system.abilities.wis.proficient);
+        this.setCalculated("CHA CHK SAVE", this.actor.system.abilities.cha.proficient);
 
         this.setCalculated("ACROBATICS CHK", this.actor.system.skills.acr.value);
         this.setCalculated("ANIMAL HANDLING CHK", this.actor.system.skills.ani.value);
@@ -102,21 +103,12 @@ class MappingClass extends baseMapping {
 
         this.setCalculated("Armor Class", String(this.actor.system.attributes.ac.value));
         this.setCalculated("init", String(this.actor.system.attributes.init.total));
-        this.setCalculated("SPEED", (function (actor) {
-            const mo = actor.system.attributes.movement;
-            const mt = Object.keys(game.dnd5e.config.movementTypes);
-            const ma = Object.entries(mo).filter(e => e[1] && mt.includes(e[0]));
-            if (mo.walk && ma?.length === 1) {
-                return `${ma[0][1]}${mo.units}${mo.hover ? "\n(hover)" : ""}`;
-            } else {
-                return ma.map(m => `${m[0].substring(0, 2)}:${m[1]}${mo.units}`).join('\n').concat(mo.hover ? "\n(hover)" : "");
-            }
-        })(this.actor));
+        this.setCalculated("SPEED", formatMovement(this.actor));
         this.setCalculated("Current HP", this.actor.system.attributes.hp.value || "");
         this.setCalculated("Max HP", this.actor.system.attributes.hp.max || "");
         this.setCalculated("Temp HP", this.actor.system.attributes.hp.temp || "");
-        this.setCalculated("Max HD", this.actor.system.attributes.hd.value || "");
-        this.setCalculated("Spent HD", "");
+        this.setCalculated("Max HD", this.actor.system.attributes.hd.max || "");
+        this.setCalculated("Spent HD", String(this.actor.system.attributes.hd.max - this.actor.system.attributes.hd.value));
         this.setCalculated("CP", this.actor.system.currency.cp || "");
         this.setCalculated("SP", this.actor.system.currency.sp || "");
         this.setCalculated("EP", this.actor.system.currency.ep || "");
@@ -129,7 +121,7 @@ class MappingClass extends baseMapping {
         })(this.actor.system.details?.trait || ""));
         this.setCalculated("PASSIVE PERCEPTION", this.actor.system.skills.prc.passive);
 
-        let equip = this.actor.items.filter(i => ['weapon', 'equipment', 'tool'].includes(i.type)).map(i => (i.system.quantity <= 1) ? i.name : `${i.name} (${i.system.quantity})`).join(', ');
+        let equip = this.actor.items.filter(i => ['weapon', 'equipment', 'tool', 'consumable', 'loot', 'backpack'].includes(i.type)).map(i => (i.system.quantity <= 1) ? i.name : `${i.name} (${i.system.quantity})`).join(', ');
         this.setCalculated("EQUIPMENT", equip);
 
         let classFea1 = '';
@@ -225,7 +217,7 @@ class MappingClass extends baseMapping {
 
         let prepSpells = await Promise.all(
             this.actor.items
-                .filter(i => i.type === 'spell' && i.system.prepared)
+                .filter(i => i.type === 'spell' && (i.system.level === 0 || i.system.prepared > 0))
                 .sort((a, b) => a.system.level - b.system.level || a.name.localeCompare(b.name))
                 .map(async spell => ({
                     title: spell.name,
@@ -233,10 +225,10 @@ class MappingClass extends baseMapping {
                     range: spell.labels.range,
                     casting: spell.labels.activation,
                     duration: spell.labels.duration,
-                    verbal: spell.system.properties.has("verbal"),
+                    verbal: spell.system.properties.has("vocal"),
                     somatic: spell.system.properties.has("somatic"),
-                    material: spell.system.properties.has("mgc"),
-                    ritual: spell.system.ritual === true,
+                    material: spell.system.properties.has("material"),
+                    ritual: spell.system.properties.has("ritual"),
                     level: spell.system.level,
                     concentration: spell.system.properties.has("concentration"),
                     school: spell.labels.school
@@ -247,10 +239,10 @@ class MappingClass extends baseMapping {
             const spell = prepSpells[i];
             this.setCalculated("SPELL NAME" + (i), spell.title);
             this.setCalculated("RANGE" + (i), spell.range);
-            this.setCalculated("CASTING TIME" + (i), spell.duration);
+            this.setCalculated("CASTING TIME" + (i), spell.casting);
             this.setCalculated("CHK SP CON" + (i), spell.concentration);
-            this.setCalculated("CHK SP R" + (i), spell.concentration);
-            this.setCalculated("CHK SP M" + (i), spell.concentration);
+            this.setCalculated("CHK SP R" + (i), spell.ritual);
+            this.setCalculated("CHK SP M" + (i), spell.material);
         };
         for (let index = 0; index < 6; index++) {
             this.setCalculated(`NAME - WEAPON ${index + 1}`, this.localizedItemName(this.actor.items.filter(i => i.type === 'weapon' && i.system.equipped && i.hasAttack)[index]) || "");
@@ -292,7 +284,7 @@ class MappingClass extends baseMapping {
     }
 
     getLocalizedClassAndSubclass(classItem) {
-        const sc = classItem?.system?.subclass;
+        const sc = classItem?.subclass?.name;
         return sc ? game.i18n.localize(classItem?.name) + "/" + game.i18n.localize(sc) : game.i18n.localize(classItem?.name);
     }
 
@@ -324,93 +316,19 @@ class MappingClass extends baseMapping {
     }
 
     async traitsLangs() {
-        console.log(this.actor)
-        console.log(game.dnd5e.config.weaponProficiencies)
-        console.log(game.packs.get("dnd5e.items").index)
-        console.log(game.dnd5e.config.weaponIds)
-        let s = "";
-        let a = await Promise.all(await this.actor.system.traits.weaponProf.value.map(async (x) => {
-            console.log(x)
-            console.log(game.dnd5e.config.weaponProficiencies[x])
-            console.log(game.dnd5e.config.weaponIds[x])
-            console.log(await fromUuid(game.dnd5e.config.weaponIds[x]))
-            console.log(game.packs.get("dnd5e.items").index.get(game.dnd5e.config.weaponIds[x])?.name)
-            let itemComp = await fromUuid(game.dnd5e.config.weaponIds[x])
-            console.log(game.dnd5e.config.weaponProficiencies[x] || itemComp?.name)
-            return game.dnd5e.config.weaponProficiencies[x] || itemComp?.name
-        }));
-        let b = this.actor.system.traits.weaponProf.custom.split(";").filter(x => String(x) && x?.length);
-        console.log(a)
-        if (a?.length > 0) { s = `${s}Weapons: ${a} ${b.join(', ')}\n`; }
-        a = this.actor.system.traits.armorProf.value.map(x => game.dnd5e.config.armorProficiencies[x]
-            || game.packs.get("dnd5e.items").index.get(game.dnd5e.config.armorIds[x])?.name).first();
-        b = this.actor.system.traits.armorProf.custom.split(";").filter(x => String(x) && x?.length);
-        if (a?.length > 0) { s = `${s}Armor: ${a} ${b.join(', ')}\n`; }
-        a = await Promise.all(Object.keys(this.actor.system.tools).map(async (x) => {
-            let toolComp = await fromUuid(game.dnd5e.config.toolIds[x])
-            return game.dnd5e.config.toolProficiencies[x] || toolComp?.name
-        }));
-        if (a?.length > 0) { s = `${s}Tools: ${a.join(', ')} \n`; }
-        let traitLang = Array.from(this.actor.system.traits.languages.value);
-        let confLang = Object.keys(foundry.utils.flattenObject(game.dnd5e.config.languages))
-        let actorLang = [];
-        confLang.forEach(function myfunc(element) {
-            //       console.log(this);
-            if (traitLang.some(function (v) { return element.indexOf(v) >= 0; })) {
-                actorLang.push(game.i18n.localize(this.getValueByDottedKeys(game.dnd5e.config.languages, element)));
-            }
-        }, this);
-
-        //            a = Array.from(actor.system.traits.languages.value).map(x => game.dnd5e.config.languages[x]).join(",");
-        a = actorLang.join(",");
-        b = this.actor.system.traits.languages.custom.split(";").filter(x => String(x) && x?.length);
-        if (a?.length > 0) { s = `${s}Languages: ${a} ${b.join(', ')}\n`; }
-        return s;
+        return formatProficiencies(this.actor);
     }
 
     async traits() {
-        let s = "";
-        let a = await Promise.all(Object.keys(this.actor.system.tools).map(async (x) => {
-            let toolComp = await fromUuid(game.dnd5e.config.toolIds[x])
-            return game.dnd5e.config.toolProficiencies[x] || toolComp?.name
-        }));
-        if (a?.length > 0) { s = `${a.join(', ')} \n`; }
-        return s;
+        return formatTrait(this.actor, 'tool');
     }
 
     async languages() {
-        let s = "";
-        let traitLang = Array.from(this.actor.system.traits.languages.value);
-        let confLang = Object.keys(foundry.utils.flattenObject(game.dnd5e.config.languages))
-        let actorLang = [];
-        confLang.forEach(function myfunc(element) {
-            if (traitLang.some(function (v) { return element.indexOf(v) >= 0; })) {
-                actorLang.push(game.i18n.localize(this.getValueByDottedKeys(game.dnd5e.config.languages, element)));
-            }
-        }, this);
-
-        //            a = Array.from(actor.system.traits.languages.value).map(x => game.dnd5e.config.languages[x]).join(",");
-        let a = actorLang.join(",");
-        let b = this.actor.system.traits.languages.custom.split(";").filter(x => String(x) && x?.length);
-        if (a?.length > 0) { s = `${a} ${b.join(', ')}\n`; }
-        return s;
+        return formatTrait(this.actor, 'languages');
     }
 
     async weapons() {
-        let s = "";
-        let a = await Promise.all(await this.actor.system.traits.weaponProf.value.map(async (x) => {
-            console.log(x)
-            console.log(game.dnd5e.config.weaponProficiencies[x])
-            console.log(game.dnd5e.config.weaponIds[x])
-            console.log(await fromUuid(game.dnd5e.config.weaponIds[x]))
-            console.log(game.packs.get("dnd5e.items").index.get(game.dnd5e.config.weaponIds[x])?.name)
-            let itemComp = await fromUuid(game.dnd5e.config.weaponIds[x])
-            console.log(game.dnd5e.config.weaponProficiencies[x] || itemComp?.name)
-            return game.dnd5e.config.weaponProficiencies[x] || itemComp?.name
-        }));
-        let b = this.actor.system.traits.weaponProf.custom.split(";").filter(x => String(x) && x?.length);
-        if (a?.length > 0) { s = `${s}Weapons: ${a} ${b.join(', ')}\n`; }
-        return s;
+        return formatTrait(this.actor, 'weapon');
     }
 
 

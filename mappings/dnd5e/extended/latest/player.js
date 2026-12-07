@@ -1,5 +1,6 @@
 
 import baseMapping from "../../../../scripts/baseMapping.js";
+import { formatMovement, formatProficiencies } from "../../mapping-utils.js";
 
 class MappingClass extends baseMapping {
 
@@ -41,16 +42,7 @@ class MappingClass extends baseMapping {
         this.setCalculated("ProfBonus", this.actor.system.attributes.prof);
         this.setCalculated("AC", this.actor.system.attributes.ac.value);
         this.setCalculated("Initiative", String(this.actor.system.attributes.init.total));
-        this.setCalculated("Speed", (function (actor) {
-            const mo = actor.system.attributes.movement;
-            const mt = Object.entries(game.dnd5e.config.movementTypes).map(e => e[0]);
-            const ma = Object.entries(mo).filter(e => e[1] && mt.includes(e[0]));
-            if (mo.walk && ma?.length === 1) {
-                return `${ma[0][1]}${mo.units}${mo.hover ? "\n(hover)" : ""}`;
-            } else {
-                return ma.map(m => `${m[0].substring(0, 2)}:${m[1]}${mo.units}`).join('\n').concat(mo.hover ? "\n(hover)" : "");
-            }
-        })(this.actor)
+        this.setCalculated("Speed", formatMovement(this.actor)
         );
         this.setCalculated("PersonalityTraits", (function (h) {
             const d = document.createElement("div");
@@ -75,14 +67,14 @@ class MappingClass extends baseMapping {
         })(this.actor.system.details.bond)
         );
         this.setCalculated("CON", this.actor.system.abilities.con.value);
-        this.setCalculated("HDTotal", this.actor.system.attributes.hd.value);
-        this.setCalculated("Check Box 12", this.actor.system.attributes.death.success);
-        this.setCalculated("Check Box 13", this.actor.system.attributes.death.success);
-        this.setCalculated("Check Box 14", this.actor.system.attributes.death.success);
+        this.setCalculated("HDTotal", this.actor.system.attributes.hd.max);
+        this.setCalculated("Check Box 12", this.actor.system.attributes.death.success >= 1);
+        this.setCalculated("Check Box 13", this.actor.system.attributes.death.success >= 2);
+        this.setCalculated("Check Box 14", this.actor.system.attributes.death.success >= 3);
         this.setCalculated("CONmod", String(this.actor.system.abilities.con.mod));
-        this.setCalculated("Check Box 15", this.actor.system.attributes.death.failure);
-        this.setCalculated("Check Box 16", this.actor.system.attributes.death.failure);
-        this.setCalculated("Check Box 17", this.actor.system.attributes.death.failure);
+        this.setCalculated("Check Box 15", this.actor.system.attributes.death.failure >= 1);
+        this.setCalculated("Check Box 16", this.actor.system.attributes.death.failure >= 2);
+        this.setCalculated("Check Box 17", this.actor.system.attributes.death.failure >= 3);
         this.setCalculated("HD", this.actor.system.attributes.hd.value);
         this.setCalculated("Flaws", (function (h) {
             const d = document.createElement("div");
@@ -159,7 +151,7 @@ class MappingClass extends baseMapping {
         this.setCalculated("WISmod", String(this.actor.system.abilities.wis.mod));
         this.setCalculated("CHA", this.actor.system.abilities.cha.value);
         this.setCalculated("Nature", String(this.actor.system.skills.nat.total));
-        this.setCalculated("Performance", String(this.actor.system.skills.per.total));
+        this.setCalculated("Performance", String(this.actor.system.skills.prf.total));
         this.setCalculated("Medicine", String(this.actor.system.skills.med.total));
         this.setCalculated("Religion", String(this.actor.system.skills.rel.total));
         this.setCalculated("Stealth", String(this.actor.system.skills.ste.total));
@@ -260,18 +252,18 @@ class MappingClass extends baseMapping {
         this.setCalculated("Spells 1031", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 1).map(x => x.name + " - " + (x.system.properties.has('vocal') ? "V" : "") + (x.system.properties.has('somatic') ? "S" : "") + (x.system.properties.has('material') ? "M" : "") + (x.system.properties.has('ritual') ? "R" : "") + (x.system.properties.has('concentration') ? "C" : "")).sort()[9] || "");
         this.setCalculated("Spells 1032", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 1).map(x => x.name + " - " + (x.system.properties.has('vocal') ? "V" : "") + (x.system.properties.has('somatic') ? "S" : "") + (x.system.properties.has('material') ? "M" : "") + (x.system.properties.has('ritual') ? "R" : "") + (x.system.properties.has('concentration') ? "C" : "")).sort()[10] || "");
         this.setCalculated("Spells 1033", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 1).map(x => x.name + " " + (x.system.properties.has('vocal') ? "V" : "") + (x.system.properties.has('somatic') ? "S" : "") + (x.system.properties.has('material') ? "M" : "") + (x.system.properties.has('ritual') ? "R" : "") + (x.system.properties.has('concentration') ? "C" : "")).sort()[11] || "");
-        this.setCalculated("Check Box 251", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 1)[0]?.system.preparation.prepared || "");
-        this.setCalculated("Check Box 309", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 1)[1]?.system.preparation.prepared || "");
-        this.setCalculated("Check Box 3010", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 1)[2]?.system.preparation.prepared || "");
-        this.setCalculated("Check Box 3011", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 1)[3]?.system.preparation.prepared || "");
-        this.setCalculated("Check Box 3012", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 1)[4]?.system.preparation.prepared || "");
-        this.setCalculated("Check Box 3013", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 1)[5]?.system.preparation.prepared || "");
-        this.setCalculated("Check Box 3014", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 1)[6]?.system.preparation.prepared || "");
-        this.setCalculated("Check Box 3015", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 1)[7]?.system.preparation.prepared || "");
-        this.setCalculated("Check Box 3016", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 1)[8]?.system.preparation.prepared || "");
-        this.setCalculated("Check Box 3017", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 1)[9]?.system.preparation.prepared || "");
-        this.setCalculated("Check Box 3018", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 1)[10]?.system.preparation.prepared || "");
-        this.setCalculated("Check Box 3019", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 1)[11]?.system.preparation.prepared || "");
+        this.setCalculated("Check Box 251", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 1)[0]?.system.prepared || "");
+        this.setCalculated("Check Box 309", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 1)[1]?.system.prepared || "");
+        this.setCalculated("Check Box 3010", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 1)[2]?.system.prepared || "");
+        this.setCalculated("Check Box 3011", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 1)[3]?.system.prepared || "");
+        this.setCalculated("Check Box 3012", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 1)[4]?.system.prepared || "");
+        this.setCalculated("Check Box 3013", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 1)[5]?.system.prepared || "");
+        this.setCalculated("Check Box 3014", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 1)[6]?.system.prepared || "");
+        this.setCalculated("Check Box 3015", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 1)[7]?.system.prepared || "");
+        this.setCalculated("Check Box 3016", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 1)[8]?.system.prepared || "");
+        this.setCalculated("Check Box 3017", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 1)[9]?.system.prepared || "");
+        this.setCalculated("Check Box 3018", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 1)[10]?.system.prepared || "");
+        this.setCalculated("Check Box 3019", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 1)[11]?.system.prepared || "");
         this.setCalculated("Spells 1046", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 2).map(x => x.name + " - " + (x.system.properties.has('vocal') ? "V" : "") + (x.system.properties.has('somatic') ? "S" : "") + (x.system.properties.has('material') ? "M" : "") + (x.system.properties.has('ritual') ? "R" : "") + (x.system.properties.has('concentration') ? "C" : "")).sort()[0] || "");
         this.setCalculated("Spells 1034", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 2).map(x => x.name + " - " + (x.system.properties.has('vocal') ? "V" : "") + (x.system.properties.has('somatic') ? "S" : "") + (x.system.properties.has('material') ? "M" : "") + (x.system.properties.has('ritual') ? "R" : "") + (x.system.properties.has('concentration') ? "C" : "")).sort()[1] || "");
         this.setCalculated("Spells 1035", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 2).map(x => x.name + " - " + (x.system.properties.has('vocal') ? "V" : "") + (x.system.properties.has('somatic') ? "S" : "") + (x.system.properties.has('material') ? "M" : "") + (x.system.properties.has('ritual') ? "R" : "") + (x.system.properties.has('concentration') ? "C" : "")).sort()[2] || "");
@@ -285,19 +277,19 @@ class MappingClass extends baseMapping {
         this.setCalculated("Spells 1043", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 2).map(x => x.name + " - " + (x.system.properties.has('vocal') ? "V" : "") + (x.system.properties.has('somatic') ? "S" : "") + (x.system.properties.has('material') ? "M" : "") + (x.system.properties.has('ritual') ? "R" : "") + (x.system.properties.has('concentration') ? "C" : "")).sort()[10] || "");
         this.setCalculated("Spells 1044", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 2).map(x => x.name + " - " + (x.system.properties.has('vocal') ? "V" : "") + (x.system.properties.has('somatic') ? "S" : "") + (x.system.properties.has('material') ? "M" : "") + (x.system.properties.has('ritual') ? "R" : "") + (x.system.properties.has('concentration') ? "C" : "")).sort()[11] || "");
         this.setCalculated("Spells 1045", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 2).map(x => x.name + " - " + (x.system.properties.has('vocal') ? "V" : "") + (x.system.properties.has('somatic') ? "S" : "") + (x.system.properties.has('material') ? "M" : "") + (x.system.properties.has('ritual') ? "R" : "") + (x.system.properties.has('concentration') ? "C" : "")).sort()[12] || "");
-        this.setCalculated("Check Box 313", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 2)[0]?.system.preparation.prepared || "");
-        this.setCalculated("Check Box 310", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 2)[1]?.system.preparation.prepared || "");
-        this.setCalculated("Check Box 3020", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 2)[2]?.system.preparation.prepared || "");
-        this.setCalculated("Check Box 3021", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 2)[3]?.system.preparation.prepared || "");
-        this.setCalculated("Check Box 3022", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 2)[4]?.system.preparation.prepared || "");
-        this.setCalculated("Check Box 3023", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 2)[5]?.system.preparation.prepared || "");
-        this.setCalculated("Check Box 3024", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 2)[6]?.system.preparation.prepared || "");
-        this.setCalculated("Check Box 3025", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 2)[7]?.system.preparation.prepared || "");
-        this.setCalculated("Check Box 3026", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 2)[8]?.system.preparation.prepared || "");
-        this.setCalculated("Check Box 3027", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 2)[9]?.system.preparation.prepared || "");
-        this.setCalculated("Check Box 3028", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 2)[10]?.system.preparation.prepared || "");
-        this.setCalculated("Check Box 3029", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 2)[11]?.system.preparation.prepared || "");
-        this.setCalculated("Check Box 3030", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 2)[12]?.system.preparation.prepared || "");
+        this.setCalculated("Check Box 313", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 2)[0]?.system.prepared || "");
+        this.setCalculated("Check Box 310", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 2)[1]?.system.prepared || "");
+        this.setCalculated("Check Box 3020", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 2)[2]?.system.prepared || "");
+        this.setCalculated("Check Box 3021", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 2)[3]?.system.prepared || "");
+        this.setCalculated("Check Box 3022", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 2)[4]?.system.prepared || "");
+        this.setCalculated("Check Box 3023", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 2)[5]?.system.prepared || "");
+        this.setCalculated("Check Box 3024", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 2)[6]?.system.prepared || "");
+        this.setCalculated("Check Box 3025", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 2)[7]?.system.prepared || "");
+        this.setCalculated("Check Box 3026", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 2)[8]?.system.prepared || "");
+        this.setCalculated("Check Box 3027", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 2)[9]?.system.prepared || "");
+        this.setCalculated("Check Box 3028", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 2)[10]?.system.prepared || "");
+        this.setCalculated("Check Box 3029", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 2)[11]?.system.prepared || "");
+        this.setCalculated("Check Box 3030", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 2)[12]?.system.prepared || "");
         this.setCalculated("Spells 1048", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 3).map(x => x.name + " - " + (x.system.properties.has('vocal') ? "V" : "") + (x.system.properties.has('somatic') ? "S" : "") + (x.system.properties.has('material') ? "M" : "") + (x.system.properties.has('ritual') ? "R" : "") + (x.system.properties.has('concentration') ? "C" : "")).sort()[0] || "");
         this.setCalculated("Spells 1047", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 3).map(x => x.name + " - " + (x.system.properties.has('vocal') ? "V" : "") + (x.system.properties.has('somatic') ? "S" : "") + (x.system.properties.has('material') ? "M" : "") + (x.system.properties.has('ritual') ? "R" : "") + (x.system.properties.has('concentration') ? "C" : "")).sort()[1] || "");
         this.setCalculated("Spells 1049", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 3).map(x => x.name + " - " + (x.system.properties.has('vocal') ? "V" : "") + (x.system.properties.has('somatic') ? "S" : "") + (x.system.properties.has('material') ? "M" : "") + (x.system.properties.has('ritual') ? "R" : "") + (x.system.properties.has('concentration') ? "C" : "")).sort()[2] || "");
@@ -311,19 +303,19 @@ class MappingClass extends baseMapping {
         this.setCalculated("Spells 1057", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 3).map(x => x.name + " - " + (x.system.properties.has('vocal') ? "V" : "") + (x.system.properties.has('somatic') ? "S" : "") + (x.system.properties.has('material') ? "M" : "") + (x.system.properties.has('ritual') ? "R" : "") + (x.system.properties.has('concentration') ? "C" : "")).sort()[10] || "");
         this.setCalculated("Spells 1058", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 3).map(x => x.name + " - " + (x.system.properties.has('vocal') ? "V" : "") + (x.system.properties.has('somatic') ? "S" : "") + (x.system.properties.has('material') ? "M" : "") + (x.system.properties.has('ritual') ? "R" : "") + (x.system.properties.has('concentration') ? "C" : "")).sort()[11] || "");
         this.setCalculated("Spells 1059", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 3).map(x => x.name + " - " + (x.system.properties.has('vocal') ? "V" : "") + (x.system.properties.has('somatic') ? "S" : "") + (x.system.properties.has('material') ? "M" : "") + (x.system.properties.has('ritual') ? "R" : "") + (x.system.properties.has('concentration') ? "C" : "")).sort()[12] || "");
-        this.setCalculated("Check Box 315", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 3)[0]?.system.preparation.prepared || "");
-        this.setCalculated("Check Box 314", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 3)[1]?.system.preparation.prepared || "");
-        this.setCalculated("Check Box 3031", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 3)[2]?.system.preparation.prepared || "");
-        this.setCalculated("Check Box 3032", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 3)[3]?.system.preparation.prepared || "");
-        this.setCalculated("Check Box 3033", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 3)[4]?.system.preparation.prepared || "");
-        this.setCalculated("Check Box 3034", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 3)[5]?.system.preparation.prepared || "");
-        this.setCalculated("Check Box 3035", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 3)[6]?.system.preparation.prepared || "");
-        this.setCalculated("Check Box 3036", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 3)[7]?.system.preparation.prepared || "");
-        this.setCalculated("Check Box 3037", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 3)[8]?.system.preparation.prepared || "");
-        this.setCalculated("Check Box 3038", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 3)[9]?.system.preparation.prepared || "");
-        this.setCalculated("Check Box 3039", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 3)[10]?.system.preparation.prepared || "");
-        this.setCalculated("Check Box 3040", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 3)[11]?.system.preparation.prepared || "");
-        this.setCalculated("Check Box 3041", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 3)[12]?.system.preparation.prepared || "");
+        this.setCalculated("Check Box 315", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 3)[0]?.system.prepared || "");
+        this.setCalculated("Check Box 314", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 3)[1]?.system.prepared || "");
+        this.setCalculated("Check Box 3031", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 3)[2]?.system.prepared || "");
+        this.setCalculated("Check Box 3032", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 3)[3]?.system.prepared || "");
+        this.setCalculated("Check Box 3033", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 3)[4]?.system.prepared || "");
+        this.setCalculated("Check Box 3034", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 3)[5]?.system.prepared || "");
+        this.setCalculated("Check Box 3035", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 3)[6]?.system.prepared || "");
+        this.setCalculated("Check Box 3036", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 3)[7]?.system.prepared || "");
+        this.setCalculated("Check Box 3037", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 3)[8]?.system.prepared || "");
+        this.setCalculated("Check Box 3038", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 3)[9]?.system.prepared || "");
+        this.setCalculated("Check Box 3039", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 3)[10]?.system.prepared || "");
+        this.setCalculated("Check Box 3040", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 3)[11]?.system.prepared || "");
+        this.setCalculated("Check Box 3041", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 3)[12]?.system.prepared || "");
         this.setCalculated("Spells 1061", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 4).map(x => x.name + " - " + (x.system.properties.has('vocal') ? "V" : "") + (x.system.properties.has('somatic') ? "S" : "") + (x.system.properties.has('material') ? "M" : "") + (x.system.properties.has('ritual') ? "R" : "") + (x.system.properties.has('concentration') ? "C" : "")).sort()[0] || "");
         this.setCalculated("Spells 1060", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 4).map(x => x.name + " - " + (x.system.properties.has('vocal') ? "V" : "") + (x.system.properties.has('somatic') ? "S" : "") + (x.system.properties.has('material') ? "M" : "") + (x.system.properties.has('ritual') ? "R" : "") + (x.system.properties.has('concentration') ? "C" : "")).sort()[1] || "");
         this.setCalculated("Spells 1062", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 4).map(x => x.name + " - " + (x.system.properties.has('vocal') ? "V" : "") + (x.system.properties.has('somatic') ? "S" : "") + (x.system.properties.has('material') ? "M" : "") + (x.system.properties.has('ritual') ? "R" : "") + (x.system.properties.has('concentration') ? "C" : "")).sort()[2] || "");
@@ -337,19 +329,19 @@ class MappingClass extends baseMapping {
         this.setCalculated("Spells 1070", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 4).map(x => x.name + " - " + (x.system.properties.has('vocal') ? "V" : "") + (x.system.properties.has('somatic') ? "S" : "") + (x.system.properties.has('material') ? "M" : "") + (x.system.properties.has('ritual') ? "R" : "") + (x.system.properties.has('concentration') ? "C" : "")).sort()[10] || "");
         this.setCalculated("Spells 1071", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 4).map(x => x.name + " - " + (x.system.properties.has('vocal') ? "V" : "") + (x.system.properties.has('somatic') ? "S" : "") + (x.system.properties.has('material') ? "M" : "") + (x.system.properties.has('ritual') ? "R" : "") + (x.system.properties.has('concentration') ? "C" : "")).sort()[11] || "");
         this.setCalculated("Spells 1072", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 4).map(x => x.name + " - " + (x.system.properties.has('vocal') ? "V" : "") + (x.system.properties.has('somatic') ? "S" : "") + (x.system.properties.has('material') ? "M" : "") + (x.system.properties.has('ritual') ? "R" : "") + (x.system.properties.has('concentration') ? "C" : "")).sort()[12] || "");
-        this.setCalculated("Check Box 317", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 4)[0]?.system.preparation.prepared || "");
-        this.setCalculated("Check Box 316", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 4)[1]?.system.preparation.prepared || "");
-        this.setCalculated("Check Box 3042", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 4)[2]?.system.preparation.prepared || "");
-        this.setCalculated("Check Box 3043", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 4)[3]?.system.preparation.prepared || "");
-        this.setCalculated("Check Box 3044", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 4)[4]?.system.preparation.prepared || "");
-        this.setCalculated("Check Box 3045", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 4)[5]?.system.preparation.prepared || "");
-        this.setCalculated("Check Box 3046", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 4)[6]?.system.preparation.prepared || "");
-        this.setCalculated("Check Box 3047", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 4)[7]?.system.preparation.prepared || "");
-        this.setCalculated("Check Box 3048", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 4)[8]?.system.preparation.prepared || "");
-        this.setCalculated("Check Box 3049", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 4)[9]?.system.preparation.prepared || "");
-        this.setCalculated("Check Box 3050", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 4)[10]?.system.preparation.prepared || "");
-        this.setCalculated("Check Box 3051", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 4)[11]?.system.preparation.prepared || "");
-        this.setCalculated("Check Box 3052", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 4)[12]?.system.preparation.prepared || "");
+        this.setCalculated("Check Box 317", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 4)[0]?.system.prepared || "");
+        this.setCalculated("Check Box 316", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 4)[1]?.system.prepared || "");
+        this.setCalculated("Check Box 3042", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 4)[2]?.system.prepared || "");
+        this.setCalculated("Check Box 3043", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 4)[3]?.system.prepared || "");
+        this.setCalculated("Check Box 3044", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 4)[4]?.system.prepared || "");
+        this.setCalculated("Check Box 3045", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 4)[5]?.system.prepared || "");
+        this.setCalculated("Check Box 3046", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 4)[6]?.system.prepared || "");
+        this.setCalculated("Check Box 3047", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 4)[7]?.system.prepared || "");
+        this.setCalculated("Check Box 3048", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 4)[8]?.system.prepared || "");
+        this.setCalculated("Check Box 3049", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 4)[9]?.system.prepared || "");
+        this.setCalculated("Check Box 3050", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 4)[10]?.system.prepared || "");
+        this.setCalculated("Check Box 3051", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 4)[11]?.system.prepared || "");
+        this.setCalculated("Check Box 3052", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 4)[12]?.system.prepared || "");
         this.setCalculated("Spells 1074", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 5).map(x => x.name + " - " + (x.system.properties.has('vocal') ? "V" : "") + (x.system.properties.has('somatic') ? "S" : "") + (x.system.properties.has('material') ? "M" : "") + (x.system.properties.has('ritual') ? "R" : "") + (x.system.properties.has('concentration') ? "C" : "")).sort()[0] || "");
         this.setCalculated("Spells 1073", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 5).map(x => x.name + " - " + (x.system.properties.has('vocal') ? "V" : "") + (x.system.properties.has('somatic') ? "S" : "") + (x.system.properties.has('material') ? "M" : "") + (x.system.properties.has('ritual') ? "R" : "") + (x.system.properties.has('concentration') ? "C" : "")).sort()[1] || "");
         this.setCalculated("Spells 1075", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 5).map(x => x.name + " - " + (x.system.properties.has('vocal') ? "V" : "") + (x.system.properties.has('somatic') ? "S" : "") + (x.system.properties.has('material') ? "M" : "") + (x.system.properties.has('ritual') ? "R" : "") + (x.system.properties.has('concentration') ? "C" : "")).sort()[2] || "");
@@ -359,15 +351,15 @@ class MappingClass extends baseMapping {
         this.setCalculated("Spells 1079", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 5).map(x => x.name + " - " + (x.system.properties.has('vocal') ? "V" : "") + (x.system.properties.has('somatic') ? "S" : "") + (x.system.properties.has('material') ? "M" : "") + (x.system.properties.has('ritual') ? "R" : "") + (x.system.properties.has('concentration') ? "C" : "")).sort()[6] || "");
         this.setCalculated("Spells 1080", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 5).map(x => x.name + " - " + (x.system.properties.has('vocal') ? "V" : "") + (x.system.properties.has('somatic') ? "S" : "") + (x.system.properties.has('material') ? "M" : "") + (x.system.properties.has('ritual') ? "R" : "") + (x.system.properties.has('concentration') ? "C" : "")).sort()[7] || "");
         this.setCalculated("Spells 1081", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 5).map(x => x.name + " - " + (x.system.properties.has('vocal') ? "V" : "") + (x.system.properties.has('somatic') ? "S" : "") + (x.system.properties.has('material') ? "M" : "") + (x.system.properties.has('ritual') ? "R" : "") + (x.system.properties.has('concentration') ? "C" : "")).sort()[8] || "");
-        this.setCalculated("Check Box 319", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 5)[0]?.system.preparation.prepared || "");
-        this.setCalculated("Check Box 318", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 5)[1]?.system.preparation.prepared || "");
-        this.setCalculated("Check Box 3053", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 5)[2]?.system.preparation.prepared || "");
-        this.setCalculated("Check Box 3054", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 5)[3]?.system.preparation.prepared || "");
-        this.setCalculated("Check Box 3055", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 5)[4]?.system.preparation.prepared || "");
-        this.setCalculated("Check Box 3056", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 5)[5]?.system.preparation.prepared || "");
-        this.setCalculated("Check Box 3057", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 5)[6]?.system.preparation.prepared || "");
-        this.setCalculated("Check Box 3058", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 5)[7]?.system.preparation.prepared || "");
-        this.setCalculated("Check Box 3059", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 5)[8]?.system.preparation.prepared || "");
+        this.setCalculated("Check Box 319", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 5)[0]?.system.prepared || "");
+        this.setCalculated("Check Box 318", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 5)[1]?.system.prepared || "");
+        this.setCalculated("Check Box 3053", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 5)[2]?.system.prepared || "");
+        this.setCalculated("Check Box 3054", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 5)[3]?.system.prepared || "");
+        this.setCalculated("Check Box 3055", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 5)[4]?.system.prepared || "");
+        this.setCalculated("Check Box 3056", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 5)[5]?.system.prepared || "");
+        this.setCalculated("Check Box 3057", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 5)[6]?.system.prepared || "");
+        this.setCalculated("Check Box 3058", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 5)[7]?.system.prepared || "");
+        this.setCalculated("Check Box 3059", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 5)[8]?.system.prepared || "");
         this.setCalculated("Spells 1083", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 6).map(x => x.name + " - " + (x.system.properties.has('vocal') ? "V" : "") + (x.system.properties.has('somatic') ? "S" : "") + (x.system.properties.has('material') ? "M" : "") + (x.system.properties.has('ritual') ? "R" : "") + (x.system.properties.has('concentration') ? "C" : "")).sort()[0] || "");
         this.setCalculated("Spells 1082", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 6).map(x => x.name + " - " + (x.system.properties.has('vocal') ? "V" : "") + (x.system.properties.has('somatic') ? "S" : "") + (x.system.properties.has('material') ? "M" : "") + (x.system.properties.has('ritual') ? "R" : "") + (x.system.properties.has('concentration') ? "C" : "")).sort()[1] || "");
         this.setCalculated("Spells 1084", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 6).map(x => x.name + " - " + (x.system.properties.has('vocal') ? "V" : "") + (x.system.properties.has('somatic') ? "S" : "") + (x.system.properties.has('material') ? "M" : "") + (x.system.properties.has('ritual') ? "R" : "") + (x.system.properties.has('concentration') ? "C" : "")).sort()[2] || "");
@@ -377,15 +369,15 @@ class MappingClass extends baseMapping {
         this.setCalculated("Spells 1088", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 6).map(x => x.name + " - " + (x.system.properties.has('vocal') ? "V" : "") + (x.system.properties.has('somatic') ? "S" : "") + (x.system.properties.has('material') ? "M" : "") + (x.system.properties.has('ritual') ? "R" : "") + (x.system.properties.has('concentration') ? "C" : "")).sort()[6] || "");
         this.setCalculated("Spells 1089", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 6).map(x => x.name + " - " + (x.system.properties.has('vocal') ? "V" : "") + (x.system.properties.has('somatic') ? "S" : "") + (x.system.properties.has('material') ? "M" : "") + (x.system.properties.has('ritual') ? "R" : "") + (x.system.properties.has('concentration') ? "C" : "")).sort()[7] || "");
         this.setCalculated("Spells 1090", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 6).map(x => x.name + " - " + (x.system.properties.has('vocal') ? "V" : "") + (x.system.properties.has('somatic') ? "S" : "") + (x.system.properties.has('material') ? "M" : "") + (x.system.properties.has('ritual') ? "R" : "") + (x.system.properties.has('concentration') ? "C" : "")).sort()[8] || "");
-        this.setCalculated("Check Box 321", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 6)[0]?.system.preparation.prepared || "");
-        this.setCalculated("Check Box 320", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 6)[1]?.system.preparation.prepared || "");
-        this.setCalculated("Check Box 3060", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 6)[2]?.system.preparation.prepared || "");
-        this.setCalculated("Check Box 3061", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 6)[3]?.system.preparation.prepared || "");
-        this.setCalculated("Check Box 3062", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 6)[4]?.system.preparation.prepared || "");
-        this.setCalculated("Check Box 3063", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 6)[5]?.system.preparation.prepared || "");
-        this.setCalculated("Check Box 3064", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 6)[6]?.system.preparation.prepared || "");
-        this.setCalculated("Check Box 3065", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 6)[7]?.system.preparation.prepared || "");
-        this.setCalculated("Check Box 3066", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 6)[8]?.system.preparation.prepared || "");
+        this.setCalculated("Check Box 321", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 6)[0]?.system.prepared || "");
+        this.setCalculated("Check Box 320", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 6)[1]?.system.prepared || "");
+        this.setCalculated("Check Box 3060", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 6)[2]?.system.prepared || "");
+        this.setCalculated("Check Box 3061", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 6)[3]?.system.prepared || "");
+        this.setCalculated("Check Box 3062", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 6)[4]?.system.prepared || "");
+        this.setCalculated("Check Box 3063", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 6)[5]?.system.prepared || "");
+        this.setCalculated("Check Box 3064", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 6)[6]?.system.prepared || "");
+        this.setCalculated("Check Box 3065", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 6)[7]?.system.prepared || "");
+        this.setCalculated("Check Box 3066", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 6)[8]?.system.prepared || "");
         this.setCalculated("Spells 1092", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 7).map(x => x.name + " - " + (x.system.properties.has('vocal') ? "V" : "") + (x.system.properties.has('somatic') ? "S" : "") + (x.system.properties.has('material') ? "M" : "") + (x.system.properties.has('ritual') ? "R" : "") + (x.system.properties.has('concentration') ? "C" : "")).sort()[0] || "");
         this.setCalculated("Spells 1091", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 7).map(x => x.name + " - " + (x.system.properties.has('vocal') ? "V" : "") + (x.system.properties.has('somatic') ? "S" : "") + (x.system.properties.has('material') ? "M" : "") + (x.system.properties.has('ritual') ? "R" : "") + (x.system.properties.has('concentration') ? "C" : "")).sort()[1] || "");
         this.setCalculated("Spells 1093", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 7).map(x => x.name + " - " + (x.system.properties.has('vocal') ? "V" : "") + (x.system.properties.has('somatic') ? "S" : "") + (x.system.properties.has('material') ? "M" : "") + (x.system.properties.has('ritual') ? "R" : "") + (x.system.properties.has('concentration') ? "C" : "")).sort()[2] || "");
@@ -395,15 +387,15 @@ class MappingClass extends baseMapping {
         this.setCalculated("Spells 1097", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 7).map(x => x.name + " - " + (x.system.properties.has('vocal') ? "V" : "") + (x.system.properties.has('somatic') ? "S" : "") + (x.system.properties.has('material') ? "M" : "") + (x.system.properties.has('ritual') ? "R" : "") + (x.system.properties.has('concentration') ? "C" : "")).sort()[6] || "");
         this.setCalculated("Spells 1098", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 7).map(x => x.name + " - " + (x.system.properties.has('vocal') ? "V" : "") + (x.system.properties.has('somatic') ? "S" : "") + (x.system.properties.has('material') ? "M" : "") + (x.system.properties.has('ritual') ? "R" : "") + (x.system.properties.has('concentration') ? "C" : "")).sort()[7] || "");
         this.setCalculated("Spells 1099", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 7).map(x => x.name + " - " + (x.system.properties.has('vocal') ? "V" : "") + (x.system.properties.has('somatic') ? "S" : "") + (x.system.properties.has('material') ? "M" : "") + (x.system.properties.has('ritual') ? "R" : "") + (x.system.properties.has('concentration') ? "C" : "")).sort()[8] || "");
-        this.setCalculated("Check Box 323", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 7)[0]?.system.preparation.prepared || "");
-        this.setCalculated("Check Box 322", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 7)[1]?.system.preparation.prepared || "");
-        this.setCalculated("Check Box 3067", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 7)[2]?.system.preparation.prepared || "");
-        this.setCalculated("Check Box 3068", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 7)[3]?.system.preparation.prepared || "");
-        this.setCalculated("Check Box 3069", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 7)[4]?.system.preparation.prepared || "");
-        this.setCalculated("Check Box 3070", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 7)[5]?.system.preparation.prepared || "");
-        this.setCalculated("Check Box 3071", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 7)[6]?.system.preparation.prepared || "");
-        this.setCalculated("Check Box 3072", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 7)[7]?.system.preparation.prepared || "");
-        this.setCalculated("Check Box 3073", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 7)[8]?.system.preparation.prepared || "");
+        this.setCalculated("Check Box 323", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 7)[0]?.system.prepared || "");
+        this.setCalculated("Check Box 322", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 7)[1]?.system.prepared || "");
+        this.setCalculated("Check Box 3067", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 7)[2]?.system.prepared || "");
+        this.setCalculated("Check Box 3068", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 7)[3]?.system.prepared || "");
+        this.setCalculated("Check Box 3069", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 7)[4]?.system.prepared || "");
+        this.setCalculated("Check Box 3070", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 7)[5]?.system.prepared || "");
+        this.setCalculated("Check Box 3071", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 7)[6]?.system.prepared || "");
+        this.setCalculated("Check Box 3072", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 7)[7]?.system.prepared || "");
+        this.setCalculated("Check Box 3073", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 7)[8]?.system.prepared || "");
         this.setCalculated("Spells 10101", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 8).map(x => x.name + " - " + (x.system.properties.has('vocal') ? "V" : "") + (x.system.properties.has('somatic') ? "S" : "") + (x.system.properties.has('material') ? "M" : "") + (x.system.properties.has('ritual') ? "R" : "") + (x.system.properties.has('concentration') ? "C" : "")).sort()[0] || "");
         this.setCalculated("Spells 10100", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 8).map(x => x.name + " - " + (x.system.properties.has('vocal') ? "V" : "") + (x.system.properties.has('somatic') ? "S" : "") + (x.system.properties.has('material') ? "M" : "") + (x.system.properties.has('ritual') ? "R" : "") + (x.system.properties.has('concentration') ? "C" : "")).sort()[1] || "");
         this.setCalculated("Spells 10102", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 8).map(x => x.name + " - " + (x.system.properties.has('vocal') ? "V" : "") + (x.system.properties.has('somatic') ? "S" : "") + (x.system.properties.has('material') ? "M" : "") + (x.system.properties.has('ritual') ? "R" : "") + (x.system.properties.has('concentration') ? "C" : "")).sort()[2] || "");
@@ -411,13 +403,13 @@ class MappingClass extends baseMapping {
         this.setCalculated("Spells 10104", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 8).map(x => x.name + " - " + (x.system.properties.has('vocal') ? "V" : "") + (x.system.properties.has('somatic') ? "S" : "") + (x.system.properties.has('material') ? "M" : "") + (x.system.properties.has('ritual') ? "R" : "") + (x.system.properties.has('concentration') ? "C" : "")).sort()[4] || "");
         this.setCalculated("Spells 10105", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 8).map(x => x.name + " - " + (x.system.properties.has('vocal') ? "V" : "") + (x.system.properties.has('somatic') ? "S" : "") + (x.system.properties.has('material') ? "M" : "") + (x.system.properties.has('ritual') ? "R" : "") + (x.system.properties.has('concentration') ? "C" : "")).sort()[5] || "");
         this.setCalculated("Spells 10106", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 8).map(x => x.name + " - " + (x.system.properties.has('vocal') ? "V" : "") + (x.system.properties.has('somatic') ? "S" : "") + (x.system.properties.has('material') ? "M" : "") + (x.system.properties.has('ritual') ? "R" : "") + (x.system.properties.has('concentration') ? "C" : "")).sort()[6] || "");
-        this.setCalculated("Check Box 325", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 8)[0]?.system.preparation.prepared || "");
-        this.setCalculated("Check Box 324", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 8)[1]?.system.preparation.prepared || "");
-        this.setCalculated("Check Box 3074", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 8)[2]?.system.preparation.prepared || "");
-        this.setCalculated("Check Box 3075", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 8)[3]?.system.preparation.prepared || "");
-        this.setCalculated("Check Box 3076", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 8)[4]?.system.preparation.prepared || "");
-        this.setCalculated("Check Box 3077", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 8)[5]?.system.preparation.prepared || "");
-        this.setCalculated("Check Box 3078", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 8)[6]?.system.preparation.prepared || "");
+        this.setCalculated("Check Box 325", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 8)[0]?.system.prepared || "");
+        this.setCalculated("Check Box 324", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 8)[1]?.system.prepared || "");
+        this.setCalculated("Check Box 3074", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 8)[2]?.system.prepared || "");
+        this.setCalculated("Check Box 3075", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 8)[3]?.system.prepared || "");
+        this.setCalculated("Check Box 3076", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 8)[4]?.system.prepared || "");
+        this.setCalculated("Check Box 3077", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 8)[5]?.system.prepared || "");
+        this.setCalculated("Check Box 3078", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 8)[6]?.system.prepared || "");
         this.setCalculated("Spells 10108", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 9).map(x => x.name + " - " + (x.system.properties.has('vocal') ? "V" : "") + (x.system.properties.has('somatic') ? "S" : "") + (x.system.properties.has('material') ? "M" : "") + (x.system.properties.has('ritual') ? "R" : "") + (x.system.properties.has('concentration') ? "C" : "")).sort()[0] || "");
         this.setCalculated("Spells 10107", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 9).map(x => x.name + " - " + (x.system.properties.has('vocal') ? "V" : "") + (x.system.properties.has('somatic') ? "S" : "") + (x.system.properties.has('material') ? "M" : "") + (x.system.properties.has('ritual') ? "R" : "") + (x.system.properties.has('concentration') ? "C" : "")).sort()[1] || "");
         this.setCalculated("Spells 10109", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 9).map(x => x.name + " - " + (x.system.properties.has('vocal') ? "V" : "") + (x.system.properties.has('somatic') ? "S" : "") + (x.system.properties.has('material') ? "M" : "") + (x.system.properties.has('ritual') ? "R" : "") + (x.system.properties.has('concentration') ? "C" : "")).sort()[2] || "");
@@ -425,13 +417,13 @@ class MappingClass extends baseMapping {
         this.setCalculated("Spells 101011", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 9).map(x => x.name + " - " + (x.system.properties.has('vocal') ? "V" : "") + (x.system.properties.has('somatic') ? "S" : "") + (x.system.properties.has('material') ? "M" : "") + (x.system.properties.has('ritual') ? "R" : "") + (x.system.properties.has('concentration') ? "C" : "")).sort()[4] || "");
         this.setCalculated("Spells 101012", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 9).map(x => x.name + " - " + (x.system.properties.has('vocal') ? "V" : "") + (x.system.properties.has('somatic') ? "S" : "") + (x.system.properties.has('material') ? "M" : "") + (x.system.properties.has('ritual') ? "R" : "") + (x.system.properties.has('concentration') ? "C" : "")).sort()[5] || "");
         this.setCalculated("Spells 101013", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 9).map(x => x.name + " - " + (x.system.properties.has('vocal') ? "V" : "") + (x.system.properties.has('somatic') ? "S" : "") + (x.system.properties.has('material') ? "M" : "") + (x.system.properties.has('ritual') ? "R" : "") + (x.system.properties.has('concentration') ? "C" : "")).sort()[6] || "");
-        this.setCalculated("Check Box 327", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 9)[0]?.system.preparation.prepared || "");
-        this.setCalculated("Check Box 326", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 9)[1]?.system.preparation.prepared || "");
-        this.setCalculated("Check Box 3079", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 9)[2]?.system.preparation.prepared || "");
-        this.setCalculated("Check Box 3080", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 9)[3]?.system.preparation.prepared || "");
-        this.setCalculated("Check Box 3081", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 9)[4]?.system.preparation.prepared || "");
-        this.setCalculated("Check Box 3082", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 9)[5]?.system.preparation.prepared || "");
-        this.setCalculated("Check Box 3083", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 9)[6]?.system.preparation.prepared || "");
+        this.setCalculated("Check Box 327", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 9)[0]?.system.prepared || "");
+        this.setCalculated("Check Box 326", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 9)[1]?.system.prepared || "");
+        this.setCalculated("Check Box 3079", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 9)[2]?.system.prepared || "");
+        this.setCalculated("Check Box 3080", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 9)[3]?.system.prepared || "");
+        this.setCalculated("Check Box 3081", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 9)[4]?.system.prepared || "");
+        this.setCalculated("Check Box 3082", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 9)[5]?.system.prepared || "");
+        this.setCalculated("Check Box 3083", this.actor.items.filter(i => i.type === 'spell' && i.system.level === 9)[6]?.system.prepared || "");
         //        this.mapCompleteSpells();
         //        this.mapEquipment();
     }
@@ -487,7 +479,7 @@ class MappingClass extends baseMapping {
     }
 
     getLocalizedClassAndSubclass(classItem) {
-        const sc = classItem?.system?.subclass;
+        const sc = classItem?.subclass?.name;
         return sc ? game.i18n.localize(classItem?.name) + "/" + game.i18n.localize(sc) : game.i18n.localize(classItem?.name);
     }
 
@@ -517,48 +509,7 @@ class MappingClass extends baseMapping {
     }
 
     async traitsLangs() {
-        console.log(this.actor)
-        console.log(game.dnd5e.config.weaponProficiencies)
-        console.log(game.packs.get("dnd5e.items").index)
-        console.log(game.dnd5e.config.weaponIds)
-        let s = "";
-        let a = await Promise.all(await this.actor.system.traits.weaponProf.value.map(async (x) => {
-            console.log(x)
-            console.log(game.dnd5e.config.weaponProficiencies[x])
-            console.log(game.dnd5e.config.weaponIds[x])
-            console.log(await fromUuid(game.dnd5e.config.weaponIds[x]))
-            console.log(game.packs.get("dnd5e.items").index.get(game.dnd5e.config.weaponIds[x])?.name)
-            let itemComp = await fromUuid(game.dnd5e.config.weaponIds[x])
-            console.log(game.dnd5e.config.weaponProficiencies[x] || itemComp?.name)
-            return game.dnd5e.config.weaponProficiencies[x] || itemComp?.name
-        }));
-        let b = this.actor.system.traits.weaponProf.custom.split(";").filter(x => String(x) && x?.length);
-        console.log(a)
-        if (a?.length > 0) { s = `${s}Weapons: ${a} ${b.join(', ')}\n`; }
-        a = this.actor.system.traits.armorProf.value.map(x => game.dnd5e.config.armorProficiencies[x]
-            || game.packs.get("dnd5e.items").index.get(game.dnd5e.config.armorIds[x])?.name).first();
-        b = this.actor.system.traits.armorProf.custom.split(";").filter(x => String(x) && x?.length);
-        if (a?.length > 0) { s = `${s}Armor: ${a} ${b.join(', ')}\n`; }
-        a = await Promise.all(Object.keys(this.actor.system.tools).map(async (x) => {
-            let toolComp = await fromUuid(game.dnd5e.config.toolIds[x])
-            return game.dnd5e.config.toolProficiencies[x] || toolComp?.name
-        }));
-        if (a?.length > 0) { s = `${s}Tools: ${a.join(', ')} \n`; }
-        let traitLang = Array.from(this.actor.system.traits.languages.value);
-        let confLang = Object.keys(foundry.utils.flattenObject(game.dnd5e.config.languages))
-        let actorLang = [];
-        confLang.forEach(function myfunc(element) {
-            //       console.log(this);
-            if (traitLang.some(function (v) { return element.indexOf(v) >= 0; })) {
-                actorLang.push(game.i18n.localize(this.getValueByDottedKeys(game.dnd5e.config.languages, element)));
-            }
-        }, this);
-
-        //            a = Array.from(actor.system.traits.languages.value).map(x => game.dnd5e.config.languages[x]).join(",");
-        a = actorLang.join(",");
-        b = this.actor.system.traits.languages.custom.split(";").filter(x => String(x) && x?.length);
-        if (a?.length > 0) { s = `${s}Languages: ${a} ${b.join(', ')}\n`; }
-        return s;
+        return formatProficiencies(this.actor);
     }
 
     // this is the override of the function to define the layout of the spell cards
@@ -758,10 +709,10 @@ class MappingClass extends baseMapping {
             range: spell.labels.range,
             casting: spell.labels.activation,
             duration: spell.labels.duration,
-            verbal: spell.system.properties.has("verbal"),
+            verbal: spell.system.properties.has("vocal"),
             somatic: spell.system.properties.has("somatic"),
-            material: spell.system.properties.has("mgc"),
-            ritual: spell.system.ritual === true,
+            material: spell.system.properties.has("material"),
+            ritual: spell.system.properties.has("ritual"),
             level: spell.system.level,
             concentration: spell.system.properties.has("concentration"),
             school: spell.labels.school // must match image key in layoutConfig
