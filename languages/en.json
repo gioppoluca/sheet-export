@@ -12,6 +12,22 @@
       "complete": "PDF export completed: {name}.",
       "failed": "Heavy Lore PDF export failed: {error}"
     },
+    "progress": {
+      "label": "PDF export progress",
+      "preparing": "Preparing character data…",
+      "loading": "Loading PDF…",
+      "preparingPdf": "Preparing PDF…",
+      "processing": "Processing fields…",
+      "finalizing": "Finalizing PDF and additional pages…",
+      "saving": "Saving PDF…",
+      "file": "{name} — PDF {current} of {total}",
+      "fields": "{current} / {total} fields processed — {percent}%",
+      "errors": "Field errors: {count}",
+      "ready": "Export ready. PDF files: {files}; fields processed: {fields}.",
+      "readyWarnings": "Export ready with warnings. Fields processed: {fields}; field errors: {errors}. See the console for details.",
+      "failed": "Export failed: {error}",
+      "noPdfs": "The mapping did not provide any PDFs to export."
+    },
     "settings": {
       "mappingOption": {
         "Name": "Mappings version-release",

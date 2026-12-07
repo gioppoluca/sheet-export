@@ -184,24 +184,32 @@ class SheetExportconfig extends FormApplication {
 
 	/** @override */
 	activateListeners() {
-		document.getElementById("sheet-export-upload").addEventListener("change", event => {
+		const form = this.form;
+		form.querySelector("#sheet-export-upload").addEventListener("change", event => {
 			const file = event.target.files[0];
+			if (!file || this._exportInProgress) return;
 			const reader = new FileReader();
 			reader.onload = ev => this.onFileUpload(ev.target.result);
 			reader.readAsArrayBuffer(file);
 		});
 
-		document.getElementById("sheet-export-apply").addEventListener("click", event => {
+		form.querySelector("#sheet-export-apply").addEventListener("click", event => {
 			console.log("apply");
 			this.createForm(null);
 		});
 
-		document.getElementById("sheet-export-final").addEventListener("click", event => {
+		form.querySelector("#sheet-export-final").addEventListener("click", event => {
 			event.preventDefault();
 			this.download(this.currentBuffer);
 		});
 
-		document.getElementById("sheet-export-download")?.addEventListener("click", event => event.preventDefault());
+		form.querySelector("#sheet-export-download")?.addEventListener("click", event => event.preventDefault());
+	}
+
+	/** @override */
+	close(options) {
+		this._exportCancelled = true;
+		return super.close(options);
 	}
 
 	/** @override */
@@ -219,6 +227,7 @@ class SheetExportconfig extends FormApplication {
 
 	/** Get values and download PDF */
 	download(buffer) {
+		if (this._exportInProgress) return;
 		//		console.log(buffer);
 		for (let index = 0; index < this.filledPdf.length; index++) {
 			console.log(this.filledPdf[index]);
@@ -232,6 +241,7 @@ class SheetExportconfig extends FormApplication {
 
 	/** Manage new PDF upload */
 	onFileUpload(buffer) {
+		if (this._exportInProgress || !this.rendered) return;
 		this.currentBuffer = buffer;
 		this.createForm(this.currentBuffer);
 	}
@@ -361,189 +371,273 @@ class SheetExportconfig extends FormApplication {
 	 * Populates the PDF form fields with data from the actor.
 	 */
 	async createForm(buffer) {
+		const formElement = this.form;
+		if (this._exportInProgress || !formElement || !this.rendered) return;
+		this._exportInProgress = true;
+		this._exportCancelled = false;
 		console.log("create form");
-		document.getElementById("sheet-export-form").style.cursor = "wait";
+		const inputForm = formElement.querySelector("#fieldList");
+		const header = formElement.querySelector("#sheet-export-header");
+		const downloadButton = formElement.querySelector("#sheet-export-final");
+		const controls = formElement.querySelectorAll("#sheet-export-upload, #sheet-export-apply, #sheet-export-download, #sheet-export-final");
+		const status = formElement.querySelector(".sheet-export-status");
+		const message = status.querySelector(".sheet-export-message");
+		const fileLabel = status.querySelector(".sheet-export-file");
+		const fieldLabel = status.querySelector(".sheet-export-fields");
+		const progress = status.querySelector("progress");
+		let fieldErrors = 0;
+		let totalProcessed = 0;
+		let completed = false;
+		let lastYield = performance.now();
+		const cancelled = new Error("Export cancelled");
+		const setStatus = (key, data = {}) => {
+			message.textContent = game.i18n.format(`sheet-export.progress.${key}`, data);
+			progress.removeAttribute("value");
+		};
+		const showFields = (current, total) => {
+			progress.max = Math.max(total, 1);
+			progress.value = total ? current : 1;
+			fieldLabel.textContent = game.i18n.format("sheet-export.progress.fields", {
+				current, total, percent: total ? Math.floor(current / total * 100) : 100
+			}) + (fieldErrors ? " · " + game.i18n.format("sheet-export.progress.errors", { count: fieldErrors }) : "");
+		};
+		const checkpoint = async () => {
+			if (this._exportCancelled) throw cancelled;
+			await new Promise(resolve => setTimeout(resolve, 0));
+			lastYield = performance.now();
+			if (this._exportCancelled) throw cancelled;
+		};
+		formElement.style.cursor = "wait";
+		controls.forEach(control => control.disabled = true);
+		downloadButton.style.display = "none";
+		header.style.display = "";
+		this.filledPdf = [];
+		inputForm.replaceChildren();
+		status.hidden = false;
+		status.dataset.state = "working";
+		fileLabel.textContent = "";
+		fieldLabel.textContent = "";
+		progress.hidden = false;
 
-		const inputForm = document.getElementById("fieldList");
-
-		// get the mapping version and release for the game system set in the config
-		console.log(this.sheetType);
-
-		// get the mapping for the game system and the version set in the config
-		const { default: MappingClass } = await import(foundry.utils.getRoute(`/modules/sheet-export/mappings/${game.system.id}/${this.mappingVersion}/${this.mappingRelease}/${this.sheetType}.js`));
-		var mappingClass = null;
 		try {
-			mappingClass = new MappingClass(this.actor, this.sheetType, this.sheet);
+			setStatus("preparing");
+			await checkpoint();
+
+			// get the mapping version and release for the game system set in the config
+			console.log(this.sheetType);
+
+			// get the mapping for the game system and the version set in the config
+			const { default: MappingClass } = await import(foundry.utils.getRoute(`/modules/sheet-export/mappings/${game.system.id}/${this.mappingVersion}/${this.mappingRelease}/${this.sheetType}.js`));
+			await checkpoint();
+			const mappingClass = new MappingClass(this.actor, this.sheetType, this.sheet);
 			await mappingClass.createMappings();
-		} catch (error) {
-			ui.notifications.error("error in loading mapping:" + error.message);
-			console.log(error);
-			document.getElementById("sheet-export-form").style.cursor = "default";
-		}
-		console.log(mappingClass);
+			console.log(mappingClass);
+			if (!mappingClass.pdfFiles.length) throw new Error(game.i18n.localize("sheet-export.progress.noPdfs"));
 
 
-		for (let pfdFileIndex = 0; pfdFileIndex < mappingClass.pdfFiles.length; pfdFileIndex++) {
-			const mapping = mappingClass.getFields(pfdFileIndex);
-			//console.log(mapping);
-			const pdfFile = mappingClass.pdfFiles[pfdFileIndex];
-			// get the PDF
-			let pdf = null
-			if (pfdFileIndex > 0) {
-				pdf = await getPdf(pdfFile.pdfUrl);
-			} else {
-				pdf = await getPdf(pdfFile.pdfUrl, buffer);
-			}
-			pdf.registerFontkit(fontkit);
-			console.log(pdf);
-			let form = null;
-			let fields = null;
-			try {
+			for (let pfdFileIndex = 0; pfdFileIndex < mappingClass.pdfFiles.length; pfdFileIndex++) {
+				const mapping = mappingClass.getFields(pfdFileIndex);
+				//console.log(mapping);
+				const pdfFile = mappingClass.pdfFiles[pfdFileIndex];
+				fileLabel.textContent = game.i18n.format("sheet-export.progress.file", {
+					name: pdfFile.name, current: pfdFileIndex + 1, total: mappingClass.pdfFiles.length
+				});
+				fieldLabel.textContent = "";
+				setStatus("loading");
+				await checkpoint();
+				// get the PDF
+				let pdf = null
+				if (pfdFileIndex > 0) {
+					pdf = await getPdf(pdfFile.pdfUrl);
+				} else {
+					pdf = await getPdf(pdfFile.pdfUrl, buffer);
+				}
+				setStatus("preparingPdf");
+				await checkpoint();
+				pdf.registerFontkit(fontkit);
+				console.log(pdf);
+				let form = null;
+				let fields = null;
 				form = pdf.getForm();
 				console.log(form);
 				fields = form.getFields()
 				console.log(fields);
-			} catch (error) {
-				ui.notifications.error("error in loading PDF form fields:" + error.message);
-				console.log(error);
-				return;
-			}
-			const actor = this.actor;
+				const actor = this.actor;
 
-			let images = mappingClass.getImages(pfdFileIndex);
-			if (images) {
-				await this.embedImages(pdf, images);
-			}
-
-			const rowPdfTitle = document.createElement("li");
-
-			const pdfTitle = document.createElement("label");
-			pdfTitle.innerText = `${pdfFile.name} - ${fields.length} fields`;
-			pdfTitle.setAttribute("class", "pdf-title");
-			rowPdfTitle.prepend(pdfTitle);
-
-			inputForm.appendChild(rowPdfTitle);
-			const fontUtf = game.settings.get("sheet-export", "defaultFontFamily");
-			const fonUtfUrl = `/modules/sheet-export/mappings/${fontUtf}`;
-
-			const fontUtfUrl = foundry.utils.getRoute(fonUtfUrl);
-			const fontUtfBuffer = await fetch(fontUtfUrl).then(res => res.arrayBuffer());
-			const font = await pdf.embedFont(fontUtfBuffer);
-			console.log(font, fontUtfUrl);
-
-			//const font = await pdf.embedFont(StandardFonts.Helvetica);
-
-			var i = 0;
-			fields.forEach(field => {
-				const type = field.constructor.name.trim();
-				const name = field.getName().trim();
-				//				console.log(`${type}: ${name}`)
-				//				console.log(field);
-				//	console.log("dafault appearance");
-				//		console.log(field.acroField.getDefaultAppearance());
-				const fontExp = /\/(?<font>.*?)\s/gm
-				var fieldFont = fontExp.exec(field.acroField.getDefaultAppearance())?.groups?.font;
-				//				var defApp = field.acroField.getDefaultAppearance().split(" ");
-				//				var fieldFont = defApp[0].slice(1);
-				//			console.log(fieldFont);
-				//			console.log(field.acroField.DA());
-				//				var widg = field.acroField.getWidgets()
-				//			console.log("widgets");
-				//			console.log(widg);
-				// Create row
-				const row = document.createElement("li");
-
-				// Create label
-				const label = document.createElement("label");
-				label.innerText = `${name}: `;
-				label.htmlFor = name;
-
-				// Insert label
-				row.prepend(label);
-				inputForm.appendChild(row);
-				// Create an input
-				let input = null;
-				if ((typeof field.isMultiline === 'function') && field.isMultiline()) {
-					input = document.createElement("textarea");
-				} else {
-					input = document.createElement("input");
-					input.setAttribute("text-align", "right");
+				let images = mappingClass.getImages(pfdFileIndex);
+				if (images) {
+					await this.embedImages(pdf, images);
 				}
-				input.disabled = true;
-				input.setAttribute("data-idx", i);
-				input.setAttribute("data-key", name);
-				input.id = name;
+				await checkpoint();
 
-				var fieldMapping = mapping.find(f => f.pdf === name)
-				//		console.log(fieldMapping)
-				//				functionSet.secm.setCurrentField(field);
-				//				functionSet.secm.setCurrentFontsize(getDefaultFontSize(field.acroField));
-				try {
+				const rowPdfTitle = document.createElement("li");
 
-					switch (type) {
-						case "PDFTextField":
-							if (field.isMultiline()) {
-								input.innerHTML = fieldMapping ? fieldMapping.calculated : "";
-							} else {
+				const pdfTitle = document.createElement("label");
+				pdfTitle.innerText = `${pdfFile.name} - ${fields.length} fields`;
+				pdfTitle.setAttribute("class", "pdf-title");
+				rowPdfTitle.prepend(pdfTitle);
+
+				inputForm.appendChild(rowPdfTitle);
+				const fontUtf = game.settings.get("sheet-export", "defaultFontFamily");
+				const fonUtfUrl = `/modules/sheet-export/mappings/${fontUtf}`;
+
+				const fontUtfUrl = foundry.utils.getRoute(fonUtfUrl);
+				const fontUtfBuffer = await fetch(fontUtfUrl).then(res => res.arrayBuffer());
+				const font = await pdf.embedFont(fontUtfBuffer);
+				console.log(font, fontUtfUrl);
+				setStatus("processing");
+				showFields(0, fields.length);
+				await checkpoint();
+				let lastProgress = performance.now();
+
+				//const font = await pdf.embedFont(StandardFonts.Helvetica);
+
+				for (let i = 0; i < fields.length; i++) {
+					const field = fields[i];
+					let type = "";
+					let name = String(i + 1);
+					try {
+						type = field.constructor.name.trim();
+						name = field.getName().trim();
+						//				console.log(`${type}: ${name}`)
+						//				console.log(field);
+						//	console.log("dafault appearance");
+						//		console.log(field.acroField.getDefaultAppearance());
+						const fontExp = /\/(?<font>.*?)\s/gm
+						var fieldFont = fontExp.exec(field.acroField.getDefaultAppearance())?.groups?.font;
+						//				var defApp = field.acroField.getDefaultAppearance().split(" ");
+						//				var fieldFont = defApp[0].slice(1);
+						//			console.log(fieldFont);
+						//			console.log(field.acroField.DA());
+						//				var widg = field.acroField.getWidgets()
+						//			console.log("widgets");
+						//			console.log(widg);
+						// Create row
+						const row = document.createElement("li");
+
+						// Create label
+						const label = document.createElement("label");
+						label.innerText = `${name}: `;
+						label.htmlFor = name;
+
+						// Insert label
+						row.prepend(label);
+						inputForm.appendChild(row);
+						// Create an input
+						let input = null;
+						if ((typeof field.isMultiline === 'function') && field.isMultiline()) {
+							input = document.createElement("textarea");
+						} else {
+							input = document.createElement("input");
+							input.setAttribute("text-align", "right");
+						}
+						input.disabled = true;
+						input.setAttribute("data-idx", i);
+						input.setAttribute("data-key", name);
+						input.id = name;
+
+						var fieldMapping = mapping.find(f => f.pdf === name)
+						//		console.log(fieldMapping)
+						//				functionSet.secm.setCurrentField(field);
+						//				functionSet.secm.setCurrentFontsize(getDefaultFontSize(field.acroField));
+						switch (type) {
+							case "PDFTextField":
+								if (field.isMultiline()) {
+									input.innerHTML = fieldMapping ? fieldMapping.calculated : "";
+								} else {
+									input.setAttribute("type", "text");
+									input.value = fieldMapping ? fieldMapping.calculated : "";
+								}
+								field.setText(fieldMapping ? (fieldMapping.calculated ? fieldMapping.calculated.toString() : "") : "");
+								field.markAsClean();
+								field.updateAppearances(font);
+								break;
+							case "PDFCheckBox":
+								input.setAttribute("type", "checkbox");
+								input.checked = fieldMapping ? fieldMapping.calculated : "";
+								fieldMapping ? (fieldMapping.calculated ? field.check() : field.uncheck()) : field.uncheck();
+								break;
+							case "PDFButton":
+								console.log("PDFButton");
+								break;
+							case "PDFRadioGroup":
 								input.setAttribute("type", "text");
 								input.value = fieldMapping ? fieldMapping.calculated : "";
-							}
-							field.setText(fieldMapping ? (fieldMapping.calculated ? fieldMapping.calculated.toString() : "") : "");
-							field.markAsClean();
-							field.updateAppearances(font);
-							break;
-						case "PDFCheckBox":
-							input.setAttribute("type", "checkbox");
-							input.checked = fieldMapping ? fieldMapping.calculated : "";
-							fieldMapping ? (fieldMapping.calculated ? field.check() : field.uncheck()) : field.uncheck();
-							break;
-						case "PDFButton":
-							console.log("PDFButton");
-							break;
-						case "PDFRadioGroup":
-							input.setAttribute("type", "text");
-							input.value = fieldMapping ? fieldMapping.calculated : "";
-							if (fieldMapping && fieldMapping.calculated) {
-								try {
-									field.select(String(fieldMapping.calculated));
-								} catch (e) {
-									console.warn(`Sheet Export | radio "${name}": ${e.message}`);
+								if (fieldMapping && fieldMapping.calculated) {
+									try {
+										field.select(String(fieldMapping.calculated));
+									} catch (e) {
+										fieldErrors++;
+										console.warn(`Sheet Export | radio "${name}": ${e.message}`);
+									}
 								}
-							}
-							break;
+								break;
 
-						default:
-							//				console.log("nothing in switch");
-							break;
+							default:
+								//				console.log("nothing in switch");
+								break;
+						}
+						row.appendChild(input); // Add to DOM
+					} catch (error) {
+						fieldErrors++;
+						console.error(`Error processing field ${name} of type ${type}:`, error);
 					}
-				} catch (error) {
-					console.error(`Error processing field ${name} of type ${type}:`, error);
-					ui.notifications.error(`Error processing field ${name}: ${error.message}`);
+					totalProcessed++;
+					const now = performance.now();
+					if (i === fields.length - 1 || now - lastProgress >= 100) {
+						showFields(i + 1, fields.length);
+						lastProgress = now;
+					}
+					if (now - lastYield >= 12) await checkpoint();
 				}
-				row.appendChild(input); // Add to DOM
+				setStatus("finalizing");
+				await checkpoint();
+				form.updateFieldAppearances(font);
+				// TODO HERE the code to add pages
+				console.log(pdf);
+				console.log("Before adding:", pdf.getPageCount());
+				await mappingClass.addCardPages(pdf);
+				console.log("After adding:", pdf.getPageCount());
+				for (let i = 0; i < pdf.getPageCount(); i++) {
+					const size = pdf.getPage(i).getSize();
+					console.log(`Page ${i}: ${size.width}x${size.height}`);
+				}
+				// TODO this has to be an array
+				// TODO can flatten here if needed ... will have to add a settings at the moment commented out
+				// form.flatten();
+				console.log(pdfFile);
+				setStatus("saving");
+				await checkpoint();
+				const bytes = await pdf.save({ updateFieldAppearances: true });
+				await checkpoint();
+				this.filledPdf.push({ file: bytes, name: pdfFile.name, nameDownload: this.actor.name + ".pdf" });
 
-				i++;
-			})
-			form.updateFieldAppearances(font);
-			// TODO HERE the code to add pages
-			console.log(pdf);
-			console.log("Before adding:", pdf.getPageCount());
-			await mappingClass.addCardPages(pdf);
-			console.log("After adding:", pdf.getPageCount());
-			for (let i = 0; i < pdf.getPageCount(); i++) {
-				const size = pdf.getPage(i).getSize();
-				console.log(`Page ${i}: ${size.width}x${size.height}`);
 			}
-			// TODO this has to be an array
-			// TODO can flatten here if needed ... will have to add a settings at the moment commented out
-			// form.flatten();
-			console.log(pdfFile);
-			this.filledPdf.push({ file: await pdf.save({ updateFieldAppearances: true }), name: pdfFile.name, nameDownload: this.actor.name + ".pdf" });
-
+			setStatus(fieldErrors ? "readyWarnings" : "ready", {
+				files: this.filledPdf.length, fields: totalProcessed, errors: fieldErrors
+			});
+			status.dataset.state = fieldErrors ? "warning" : "ready";
+			progress.max = 1;
+			progress.value = 1;
+			if (fieldErrors) ui.notifications.warn(message.textContent);
+			header.style.display = "none";
+			downloadButton.style.display = "block";
+			completed = true;
+		} catch (error) {
+			this.filledPdf = [];
+			if (!this._exportCancelled) {
+				setStatus("failed", { error: error.message });
+				status.dataset.state = "error";
+				progress.hidden = true;
+				console.error("Sheet Export | export failed", error);
+				ui.notifications.error(message.textContent);
+			}
+		} finally {
+			controls.forEach(control => control.disabled = false);
+			downloadButton.disabled = !completed;
+			formElement.style.cursor = "default";
+			this._exportInProgress = false;
 		}
-		document.getElementById("sheet-export-header").setAttribute("style", "display: none");
-		document.getElementById("sheet-export-final").style.display = "block";
-		document.getElementById("sheet-export-form").style.cursor = "default";
 
 	}
 }

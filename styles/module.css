@@ -1,6 +1,31 @@
 #sheet-export-form {
     display: flex;
     flex-direction: column;
+    flex: 1;
+    min-height: 0;
+}
+
+#sheet-export-form .sheet-export-status {
+    flex: 0 0 auto;
+    padding: 8px 0;
+    border-bottom: 1px solid;
+    overflow-wrap: anywhere;
+}
+
+#sheet-export-form .sheet-export-status p {
+    margin: 3px 0;
+}
+
+#sheet-export-form .sheet-export-status progress {
+    width: 100%;
+}
+
+#sheet-export-form .sheet-export-status[data-state="error"] .sheet-export-message {
+    color: var(--color-level-error, #a52525);
+}
+
+#sheet-export-form .sheet-export-status[data-state="warning"] .sheet-export-message {
+    color: var(--color-level-warning, #875800);
 }
 
 #sheet-export-header {
@@ -55,6 +80,8 @@
     flex: 1;
     list-style: none;
     padding: 0;
+    min-height: 0;
+    overflow-y: auto;
 }
 
 #fieldList>li:first-child {

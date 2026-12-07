@@ -12,9 +12,16 @@
         {{/if}}
     </header>
 
+    <div class="sheet-export-status" role="status" aria-live="polite" hidden>
+        <p class="sheet-export-message"></p>
+        <p class="sheet-export-file"></p>
+        <progress max="1" value="0" aria-label="{{ localize 'sheet-export.progress.label' }}"></progress>
+        <p class="sheet-export-fields"></p>
+    </div>
+
     <ul id="fieldList"></ul>
 
-    <button id="sheet-export-final">
+    <button id="sheet-export-final" disabled>
         <i class="fas fa-print"></i>
     </button>
 
