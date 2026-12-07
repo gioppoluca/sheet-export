@@ -1,4 +1,18 @@
 
+## [0.14.9] - 2026-12-07
+### :sparkles: New Features
+- [`c7564bd`](https://github.com/gioppoluca/sheet-export/commit/c7564bd85167189b10ba270885dc5d80012afb61) - heavy lore integration *(commit by [@gioppoluca](https://github.com/gioppoluca))*
+- [`19314ee`](https://github.com/gioppoluca/sheet-export/commit/19314ee7c266672497b3f54966292d1ab24e8d36) - progress bar *(commit by [@gioppoluca](https://github.com/gioppoluca))*
+- [`93aa667`](https://github.com/gioppoluca/sheet-export/commit/93aa667ee7a8ff237bfff24ef34a217e7da0bdd2) - new mapping for dnd 6.x and fixes for 5.x *(commit by [@gioppoluca](https://github.com/gioppoluca))*
+- [`7c59faf`](https://github.com/gioppoluca/sheet-export/commit/7c59faf61920333503caffd06607b9657d412dbb) - new weapon mastery description in extended *(commit by [@gioppoluca](https://github.com/gioppoluca))*
+
+### :bug: Bug Fixes
+- [`3f7ce16`](https://github.com/gioppoluca/sheet-export/commit/3f7ce16b40ae81fd8f6e9551f151dfe83853fbea) - closes [#62](https://github.com/gioppoluca/sheet-export/pull/62) *(commit by [@gioppoluca](https://github.com/gioppoluca))*
+  - :arrow_lower_right: *fixes issue [#62](https://github.com/gioppoluca/sheet-export/issues/62) opened by [@GravityBlade](https://github.com/GravityBlade)*
+- [`8a6edc0`](https://github.com/gioppoluca/sheet-export/commit/8a6edc0e4ce8bcb1f63d662e18f6c0c884d4f2d2) - closes [#61](https://github.com/gioppoluca/sheet-export/pull/61) *(commit by [@gioppoluca](https://github.com/gioppoluca))*
+  - :arrow_lower_right: *fixes issue [#61](https://github.com/gioppoluca/sheet-export/issues/61) opened by [@classicrp](https://github.com/classicrp)*
+
+
 ## [0.14.8] - 2026-08-28
 ### :bug: Bug Fixes
 - [`f29048e`](https://github.com/gioppoluca/sheet-export/commit/f29048eb2868a9d0024bcee2a9dc185e7334b191) - [#59](https://github.com/gioppoluca/sheet-export/pull/59) closed *(commit by [@gioppoluca](https://github.com/gioppoluca))*
@@ -427,3 +441,4 @@
 [0.14.6]: https://github.com/gioppoluca/sheet-export/compare/0.14.5...0.14.6
 [0.14.7]: https://github.com/gioppoluca/sheet-export/compare/0.14.6...0.14.7
 [0.14.8]: https://github.com/gioppoluca/sheet-export/compare/0.14.7...0.14.8
+[0.14.9]: https://github.com/gioppoluca/sheet-export/compare/0.14.8...0.14.9
