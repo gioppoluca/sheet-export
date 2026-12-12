@@ -5,6 +5,7 @@ import { getPdf, getSheetType, getSheetTypeFromActor } from "./sheet-export-api.
 import { detectImageType } from './lib/image-type-detector.js';
 import { asFoundryRoute } from './pdf-utils.js';
 import './integrations/heavy-lore.js';
+import './integrations/crafting-table.js';
 
 Hooks.once('ready', async function () {
 	console.log("---------------GIOPPO--------------")

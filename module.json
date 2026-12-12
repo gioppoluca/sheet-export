@@ -36,6 +36,18 @@
       "name": "English",
       "path": "languages/en.json",
       "flags": {}
+    },
+    {
+      "lang": "it",
+      "name": "Italiano",
+      "path": "languages/it.json",
+      "flags": {}
+    },
+    {
+      "lang": "pl",
+      "name": "Polski",
+      "path": "languages/pl.json",
+      "flags": {}
     }
   ],
   "url": "#{URL}#",

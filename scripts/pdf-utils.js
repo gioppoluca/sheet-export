@@ -189,28 +189,8 @@ export function drawTopLeftAlignedParagraph(page, text, {
 }
 */
 
-/**
- * Draw a top-left aligned paragraph inside a rectangle.
- * It tries to fit the text by shrinking the font in 0.5pt steps until it fits,
- * but never goes below `minSize`. If it still doesn't fit at min size,
- * it truncates with ellipsis on the last visible line.
- */
-export function drawTopLeftAlignedParagraph(
-  page,
-  text,
-  {
-    x,
-    y,
-    width,
-    height,
-    font,
-    size = 12,
-    minSize = 7,
-    step = 0.5,
-    lineHeight = 1.2,
-    color,
-  }
-) {
+/** Wrap text without fitting or clipping it to a fixed height. */
+export function wrapPdfText(text, width, font, size) {
   // Helper: wrap a single raw line into multiple lines that fit `width`
   function wrapLine(raw, size) {
     const out = [];
@@ -253,16 +233,37 @@ export function drawTopLeftAlignedParagraph(
     return out;
   }
 
-  // Helper: wrap a multi-line paragraph at a given font size
-  function wrapParagraph(text, size) {
-    const rawLines = text.split(/\r?\n/);
-    const wrapped = [];
-    for (const raw of rawLines) {
-      if (raw === "") { wrapped.push(""); continue; }
-      wrapped.push(...wrapLine(raw, size));
-    }
-    return wrapped;
+  const wrapped = [];
+  for (const raw of text.split(/\r?\n/)) {
+    if (raw === "") wrapped.push("");
+    else wrapped.push(...wrapLine(raw, size));
   }
+  return wrapped;
+}
+
+/**
+ * Draw a top-left aligned paragraph inside a rectangle.
+ * It tries to fit the text by shrinking the font in 0.5pt steps until it fits,
+ * but never goes below `minSize`. If it still doesn't fit at min size,
+ * it truncates with ellipsis on the last visible line.
+ */
+export function drawTopLeftAlignedParagraph(
+  page,
+  text,
+  {
+    x,
+    y,
+    width,
+    height,
+    font,
+    size = 12,
+    minSize = 7,
+    step = 0.5,
+    lineHeight = 1.2,
+    color,
+  }
+) {
+  const wrapParagraph = (value, pt) => wrapPdfText(value, width, font, pt);
 
   // Try sizes: maxSize -> minSize in `step` decrements
   //  let size = maxSize;
