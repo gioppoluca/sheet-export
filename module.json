@@ -57,7 +57,7 @@
   "readme": "README.md",
   "media": [
     {
-      "type": "icon",
+      "type": "setup",
       "url": "https://raw.githubusercontent.com/gioppoluca/sheet-export/master/img/banner.jpg",
       "loop": false,
       "flags": {}
