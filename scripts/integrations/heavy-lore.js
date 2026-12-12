@@ -20,11 +20,13 @@ async function exportBook(journal) {
 	let progress;
 	try {
 		const api = game.modules.get('heavy-lore').api;
-		const pages = api.pages(journal.id);
+		const pages = api.pages(journal.id).map(page => page.number);
 		if (!pages.length) {
 			ui.notifications.warn(game.i18n.localize('sheet-export.heavyLore.noPages'));
 			return;
 		}
+		const { kind } = journal.getFlag('heavy-lore', 'book');
+		if (kind === 'book' || kind === 'notebook') pages.unshift('cover');
 
 		progress = ui.notifications.info(game.i18n.format('sheet-export.heavyLore.exporting', {
 			name: journal.name, current: 0, total: pages.length
@@ -34,7 +36,9 @@ async function exportBook(journal) {
 		pdf.setCreator('Sheet Export');
 
 		for (let i = 0; i < pages.length; i++) {
-			const canvas = await api.renderPage(journal.id, pages[i].number);
+			const canvas = pages[i] === 'cover'
+				? await api.renderCover(journal.id, { ...api.pageSize(journal.id), face: 'front' })
+				: await api.renderPage(journal.id, pages[i]);
 			try {
 				const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
 				if (!blob) throw new Error(game.i18n.localize('sheet-export.heavyLore.imageFailed'));
