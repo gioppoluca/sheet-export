@@ -1,4 +1,10 @@
 
+## [0.14.10] - 2026-12-12
+### :sparkles: New Features
+- [`82783cc`](https://github.com/gioppoluca/sheet-export/commit/82783cce0d8282e0caa8ae3f3eb97954a2cf7a86) - crafting table integration *(commit by [@gioppoluca](https://github.com/gioppoluca))*
+- [`723f76c`](https://github.com/gioppoluca/sheet-export/commit/723f76c1205aad7a7925da2244dc13f6a59b6d8f) - added cover export *(commit by [@gioppoluca](https://github.com/gioppoluca))*
+
+
 ## [0.14.9] - 2026-12-07
 ### :sparkles: New Features
 - [`c7564bd`](https://github.com/gioppoluca/sheet-export/commit/c7564bd85167189b10ba270885dc5d80012afb61) - heavy lore integration *(commit by [@gioppoluca](https://github.com/gioppoluca))*
@@ -442,3 +448,4 @@
 [0.14.7]: https://github.com/gioppoluca/sheet-export/compare/0.14.6...0.14.7
 [0.14.8]: https://github.com/gioppoluca/sheet-export/compare/0.14.7...0.14.8
 [0.14.9]: https://github.com/gioppoluca/sheet-export/compare/0.14.8...0.14.9
+[0.14.10]: https://github.com/gioppoluca/sheet-export/compare/0.14.9...0.14.10
