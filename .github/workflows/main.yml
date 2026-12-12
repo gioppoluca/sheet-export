@@ -126,12 +126,13 @@ jobs:
             `# Options`                          \
             --recurse-paths                      \
             `# The name of the output file`      \
-             ./module.zip                        \
+            ./module.zip                        \
             `# The files that will be included.` \
             module.json                          \
             README.md                            \
             LICENSE                              \
             templates/                           \
+            fonts/                               \
             scripts/                             \
             styles/                              \
             packs/                               \
